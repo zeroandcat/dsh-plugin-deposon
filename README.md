@@ -86,7 +86,7 @@ What makes this harness unusual:
   and injects the phantom-limb belief block as a system-prompt section
   (protocol text only, zero memory data). See `docs/thermo-generation.md`.
 
-## Status: v0.x preview — aligned baseline (2026-11-27, morning register)
+## Status: v0.x preview — aligned baseline (2026-12-08, E-7 taskbook re-referencing window: governance-state refresh — night mode / machine window / pipeline sequence carried in `HANDOFF.md`; table rows refreshed by the 7d8ecb1 push window)
 
 **This is an early preview.** Expect compatibility-breaking changes without
 notice. The core chain runner module is staged for a following release; the
