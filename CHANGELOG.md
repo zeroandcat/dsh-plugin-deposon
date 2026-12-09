@@ -1,0 +1,93 @@
+# Changelog — dsh-plugin-deposon
+
+Version source of truth: `package.json` (single source; MCP `clientInfo` and the
+`plugin/update.mjs` tooling both read it). Each released version corresponds to
+an annotated git tag; tag→commit peel anchors are listed per entry. Lineage
+facts below are transcribed from the repository history and the project
+ledger (0 fabrication; anchors computed before writing).
+
+## 0.1.0-preview.15 (2026-12-08)
+
+- Tag: `v0.1.0-preview.15` (annotated tag object `ca4ac0eca36babb3` → peel
+  `7d8ecb1`). GitHub release id `474206761` (prerelease=true).
+- **c6-eng-20261206 merge-lineage** (FF, three commits): `8ede5a6` organ
+  registry (`docs/organ_registry.md`, C6/D3/D4/E-3/E-5 registration face),
+  `6ea7853` `mcp/backflow_reflector.py` (K-C backflow branch-resolver
+  surface-facing output tool; word-token and RAG routes; **0 backflow** by
+  design), `7d8ecb1` docs+version bump.
+- `HANDOFF.md` overwritten in place (E-7 re-referencing window, HEAD
+  `ed8b27b` = docs-only above the tag; 0 code delta).
+- Packaging face: clean-91 tarball (91 git-tracked files, 0 pycache,
+  tar↔git-tree 91/91 byte-identical; sha16 `c27a66319b494b4d`).
+- **Ablation face (2026-12-09 dual-review window)**: local-closable machine
+  ablation verification green — M1 gate/equivalence chain 18/18 on two
+  checkouts (main `ed8b27b` and tag-anchored `7d8ecb1`); M2 ablation switch
+  two-arm differential (E-on executor ciphertext ledger vs E-off preview.10
+  plaintext ledger; era anti-crosstalk fail-loud both directions; content-face
+  probe-only differential, address-face `key` is plaintext by design with
+  AAD=key); M3 CLI matrix 13/13 across both faces + `selftest_p3_driver` 19
+  items = 18 PASS / 0 FAIL / 1 SKIP on both faces (T00a pinned fingerprints
+  all hit); M4 g6f P0 mock gate 11 items all PASS, launch-ready.
+- **Lineage note (topology, transcribed per prior-window precedent)**: the
+  `--train-steps` short-chain argument (G4-A) is carried on the B-line
+  packaging base (tag `v0.1.0-preview.14` → `535b433`); the main line
+  (preview.13 → preview.15) does **not** carry it (argparse unrecognized,
+  rc=2, machine-verified). This is a branch-topology fact, not a regression:
+  mcp core files are blob-identical across the two generations.
+- npm registry publication remains gated (C-5: npm credential pending; no
+  circumvention). Public reachability is via the GitHub repository and
+  release face.
+
+## 0.1.0-preview.14 (2026-11-29, B-line packaging base)
+
+- Tag: `v0.1.0-preview.14` (tag object `3c790d3c16f7fa80` → peel `535b433`,
+  branch `b/organ-v311-preview11` tip; pushed).
+- P490 four-anchor clearance (docs-only) on the B-line packaging base
+  confirmed by PI (F①, 2026-11-30 batch frame): packaging-validity
+  established; the clean-81 tarball (sha16 `c76e657863a95e74`, 81/81
+  blob-identical) and the PI-confirmed archive (`006e2d7c18bc4fc3`) are the
+  registered artifacts.
+- Carries the G4-A `--train-steps` short-chain face (per PI 2026-11-27
+  ruling implementation; machine-verified matrix: mutual-exclusion rc=4,
+  range [1,1000] rc=4, legal values pass to the next fail-loud gate
+  `--horizon`).
+- Dual-review closeout on this base: lean mechanical face + kimi
+  re-review (attempt-1 pass, verdict "support plan B") — C1 kimi make-up
+  audit completed 2026-11-29.
+
+## 0.1.0-preview.13 (2026-12-06, main line)
+
+- Tag: `v0.1.0-preview.13` → peel `e8fe2818`.
+- `harness/EtaAlphaMap.lean`: machine-checked (eta, alpha) → (c_T, c_A)
+  gate-price map structure (P48x item-3 Lean verification).
+- Version bump 0.1.0-preview.11 → 0.1.0-preview.13 recorded at `368cc7d`
+  (preview.12 was tagged without a package.json bump; registry note in
+  HANDOFF; skip-numbering precedent followed).
+
+## 0.1.0-preview.12 (main line)
+
+- Tag: `v0.1.0-preview.12` → peel `dd441be6` (tag object `6d66e6ec678f7baf`).
+- `plugin/update.mjs` four-pillar update path (selfcheck / plan / apply /
+  rollback) + `tests/test_update_path.mjs` (16/16); Docker runtime-image
+  face (GHCR publication route on the b-branch `docker/**` trigger);
+  lazy-import fix for the preview.11 defect (cryptography hard-dependency
+  leakage into the E-off face — fail-loud exit 3 instead of import death).
+
+## Era naming note
+
+`preview.10` and `executor` are **ledger-era names** (account-book
+generations selected by the `DEPOSON_EXECUTOR` switch), orthogonal to the
+package version numbers above. The E-off arm intentionally re-creates the
+preview.10 plaintext-ledger era for ablation experiments; era anti-crosstalk
+is fail-loud in both directions (machine-verified per release).
+
+## Verification face per release (registered)
+
+All released versions pass the local gate battery: 18-step gate/equivalence
+chain (incl. `selftest_organ_v3` 82/82, `test_plugin_load` 34 checks,
+`test_update_path` four-pillar sandbox loop, `lean_axiom_audit` static 5/5
+CI-parity), ablation two-arm differential with era anti-crosstalk, CLI
+matrix, `selftest_p3_driver` 19 items (18/0/1), and the g6f P0 mock gate
+(11 items, 0 API). Known non-blocking registered nit: the P0 gate trailer
+prints "(11/7)" (literal denominator vs 11 actual keys; counting-method
+note carried since 2026-11-30).
