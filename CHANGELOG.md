@@ -6,6 +6,46 @@ an annotated git tag; tag→commit peel anchors are listed per entry. Lineage
 facts below are transcribed from the repository history and the project
 ledger (0 fabrication; anchors computed before writing).
 
+## 0.1.0-preview.16 (2026-12-12, candidate — local commit only, push/publish await PI)
+
+- **Phantom-limb generational upgrade per the dual-aspect (micro/macro)
+  double-binding architecture** (PI 2026-12-11 00:16:07 frame-2 direct
+  order, verbatim: 「记得dsh插件依新二象区分双绑的新架构思路代际升级幻肢」).
+  Architectural truth-source trio transcribed, not modified: the
+  architecture design doc + the kimi co-discussion memo + the adopted-surface
+  addendum (PI 2026-12-10 20:19:06 「均采认」 = primary-layered-slot /
+  secondary-criteria-slot / auxiliary-index-slot, single source of truth,
+  no two verdict faces).
+- `mcp/phantom_limb.py`: dual-aspect structure slot appended
+  (`PHANTOM_DUAL_ASPECTS = ("micro", "macro")` — word-face transcribed from
+  the architecture trio: micro = solitary-deposon binding state, macro =
+  field-deposon binding state; interpretation text 0 pre-filled, value face
+  is PI's) + `dual_presence()` mechanical check (necessary checks, not
+  sufficient evidence — dual presence / marker anchor / notes-empty
+  exposure; aspect notes may not drift off the phantom-limb ID —
+  anti-word-face-anchor-degeneracy structural constraint).
+  `PHANTOM_MARKER` and `phantom_limb_prompt` untouched.
+- `mcp/phantom_limb.zh.txt` / `mcp/phantom_limb.en.txt`: belief-block
+  incremental section (dual-aspect double binding protocol line; append-only,
+  the existing seven lines byte-untouched; zh/en bilingual sync per the
+  single-text-source discipline; 0 memory data — protocol only, hypnosis
+  red line carried).
+- `mcp/selftest_organ_v3.py`: new D22 section (bilingual incremental
+  presence / existing-lines byte-untouched / dual-aspect constants invariant
+  / `dual_presence` mechanics incl. notes-empty exposure). 82/82 → 87/87.
+- Version bump per the single-source discipline
+  (`package.json` 0.1.0-preview.15 → 0.1.0-preview.16; `PKG_VERSION`
+  readers carry it — drift = lie). `mcp_server.py` `SERVER_VERSION` 2.0.0
+  untouched (server protocol generation is a separate face; file untouched).
+- **0 ledger-face changes**: `thermo_core.py` untouched (conservation core
+  E⁰=Φ+R+D+U untouched; 0 new account face, per the 2026-12-06 phantom
+  three-form design red-line rules); `plugin/index.js` untouched (single
+  text source co-read auto-carries the incremental section);
+  `mcp/mcp_server.py` untouched.
+- Local commit only on the seat branch `alice/phantom-dualbind-20261212`;
+  `main` untouched; **0 push 0 npm publish** (commit action / publish are
+  the PI residual domain, A.4 — await the PI one-line order).
+
 ## 0.1.0-preview.15 (2026-12-08)
 
 - Tag: `v0.1.0-preview.15` (annotated tag object `ca4ac0eca36babb3` → peel

@@ -466,6 +466,33 @@ def main():
     _d10_tail = (r.stdout + r.stderr).strip().splitlines()[-1][:70] if (r.stdout + r.stderr).strip() else '(子进程无输出·exit=%s)' % r.returncode
     check("D10 冻结面 selftest_mcp.py SELFTEST-PASS", "SELFTEST-PASS" in r.stdout, _d10_tail)
 
+    # ---------- D22 幻肢二象区分双绑面（PI 2026-12-11 00:16:07 帧②直令·代际升级自检）----------
+    # 承引件（架构真源三件·0 改三件本体）：魔改线架构设计件＋kimi 共讨纪要＋kimi 采认面
+    # 增补件（PI 2026-12-10 20:19:06「均采认」＝甲主乙副丙辅·单一事实源·不设两套判值）。
+    # 自检域＝幻肢件族（phantom_limb.py＋zh/en.txt 双件单一真源）·0 新账面（thermo_core
+    # 守恒核 E⁰=Φ+R+D+U 0 触）·催眠红线沿（增量段 0 记忆数据·只述协议）。可检范围＝
+    # 机械必要检查（架构真源条4·非双绑成立充分证·解读文本 0 预填·值面权 PI）。
+    import phantom_limb as pl
+    zh_txt = open(os.path.join(HERE, "phantom_limb.zh.txt"), encoding="utf-8").read()
+    en_txt = open(os.path.join(HERE, "phantom_limb.en.txt"), encoding="utf-8").read()
+    check("D22a zh 信念块二象增量段在场（二象区分双绑·两象词面承引）",
+          "二象区分双绑" in zh_txt and "孤单deposon绑定态" in zh_txt and "场deposon绑定态" in zh_txt)
+    check("D22b en 信念块同步增量段在场（两语言同步·单一真源双件对称）",
+          "Dual-aspect double binding" in en_txt and "solitary-deposon" in en_txt and "field-deposon" in en_txt)
+    check("D22c 既有行 0 触（免责尾行恒等＋幻肢行语义词面恒在·纯增量 append）",
+          zh_txt.rstrip().endswith("该层只负责记忆的凝华与散失，不替你判断。")
+          and "不可复原" in zh_txt
+          and en_txt.rstrip().endswith("The layer only condenses and dissipates memory; it does not judge for you.")
+          and "cannot be restored" in en_txt)
+    check("D22d 二象常量恒（PHANTOM_DUAL_ASPECTS=(micro,macro)·PHANTOM_MARKER 恒等 0 改）",
+          pl.PHANTOM_DUAL_ASPECTS == ("micro", "macro") and pl.PHANTOM_MARKER == "⟨幻肢⟩")
+    _dual = pl.dual_presence({"micro": "", "macro": ""})
+    _half = pl.dual_presence({"micro": ""})
+    check("D22e dual_presence 机械面（双在场 True／缺一 False／marker 锚恒等／notes_empty 0 预填域如实暴露）",
+          _dual["dual_present"] is True and _half["dual_present"] is False
+          and _dual["marker"] == "⟨幻肢⟩" and _dual["notes_empty"] is True
+          and pl.dual_presence(None)["dual_present"] is False)
+
     print("\n%s · %d/%d 断言通过" % ("ORGAN-V3.1.1-SELFTEST-PASS" if not FAIL else "ORGAN-V3.1.1-SELFTEST-FAIL",
                                     len(PASS), len(PASS) + len(FAIL)))
     if FAIL:
