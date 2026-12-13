@@ -1,46 +1,74 @@
 # dsh-plugin-deposon — deposon v6 face (habit-layer strategic upgrade carrier)
 
-> **Overwrite note (PI-ordered exception)**: this README and [README.zh.md](README.zh.md)
-> were overwritten in place by the three-repo README overwrite window (alice seat,
-> algorithm architect, task `6b1e3cbb4e580315d8b97adc`) per the PI 2026-12-13 14:04:09
-> order 「覆盖式更新三仓readme」 (append-only red line: "PI-ordered overwrite update
-> excepted"). Pre-overwrite byte anchors = commit `c541f93` (this branch
-> `alice/phantom-dualbind-20261212` pre-window tip): README.md sha256_16
-> `736857d35a214bcf` (264 lines) / README.zh.md sha256_16 `2313dce42143a8f3` (127
-> lines) [computed] — git history is the round ledger, nothing deleted,
+> **Overwrite note (PI-ordered exception, second exercise)**: this README and
+> [README.zh.md](README.zh.md) are rewritten in place — **English-primary restructure
+> + dedicated deposon-v6 section** — by the three-repo README English-primary &
+> v6-section window (alice seat, algorithm architect, task
+> `6b1e8e6f4e580315d8b9d7bd`) per the PI 2026-12-13 20:00:30 four-point order,
+> points 3–4, verbatim: 「三仓readme应英文为主，且缺少了v6相关单节」. This exercises the
+> same PI-ordered overwrite exception (append-only red line: "PI-ordered overwrite
+> update excepted"; governance surface §三.1-A26) first exercised by the 2026-12-13
+> 14:04:09 three-repo README overwrite window. Pre-change anchors = commit `c632815`
+> (this branch `alice/phantom-dualbind-20261212` pre-window tip): README.md sha256_16
+> `455889cf699b54bd` (134 lines, 8,896 B) / README.zh.md sha256_16 `06f9fb3cb8642004`
+> (63 lines, 7,738 B) [computed] — git history is the round ledger, nothing deleted,
 > byte-recoverable. `package.json` version `0.1.0-preview.16` **0 bump**; **no other
-> file in this repo is touched**; 0 push, 0 npm publish, 0 tag (project-owner reserved
-> domain).
+> file in this repo is touched**; `main` stays at `bdd8884` (0 movement); 0 npm
+> publish, 0 tag (project-owner reserved domain).
 
-## 1. Project positioning — 「此即deposon v6」
+## 1. Project positioning
 
-PI 2026-12-13 14:04:09 frame verbatim (frame archive sha256_16 `b1ee3a0f89458e1f` [computed]):
+This repo is a **DeepSeek Harness (dsh) plugin**: a pre-registered experiment harness
+for probing LLM **habit and selection behavior**, installable and usable from inside
+[dsh](https://github.com/deepseek-ai/deepseek-harness). As of the v6 verdict it is
+the **habit-layer strategic upgrade carrier** (`habit-herald-deposon`, v6 domain D1)
+at the **preview.16 candidate** position. Frozen criteria, self-contained readings
+packages, a dual-review evidence chain, and **Lean + Python dual implementations** of
+the gate arithmetic remain the harness core. The program's current version verdict is
+**deposon v6** — the dedicated §2 carries the verdict, domain list, and lineage.
+
+## 2. The deposon v6 section (dedicated) — 「此即deposon v6」
+
+**Verdict, PI 2026-12-13 14:04:09 frame verbatim** (frame archive sha256_16
+`b1ee3a0f89458e1f` [computed]):
 
 > 「均采认追认确认，全线冗余与迭代，此即deposon v6，deposon v5同时合并推进，覆盖式更新三仓readme」
 
-**deposon v6 = the program's current version verdict** (甲读承录; definition &
-interpretation authority: the project owner; ratification batched to PI). v6 domain =
-**habit-herald strategic upgrade + theory-line dynamics (理论线动基) + Ningzi worldview
-container (凝子世界观容器) + line-wide memory→habit rename**, etc. This repo = a
-**DeepSeek Harness (dsh) plugin**: a pre-registered experiment harness for probing LLM
-**habit and selection behavior**, installable and usable from inside
-[dsh](https://github.com/deepseek-ai/deepseek-harness) — and, as of the v6 verdict, the
-**habit-layer strategic upgrade carrier** (`habit-herald-deposon`) at the
-**preview.16 candidate** position. Frozen criteria, self-contained readings packages, a
-dual-review evidence chain, and **Lean + Python dual implementations** of the gate
-arithmetic remain the harness core.
+**deposon v6 = the program's current version verdict** (governance surface §三.1-A25;
+first-reading carried record; definition / interpretation / version-lineage final
+authority: the project owner; ratification batched to PI; reversal right PI). This
+dedicated section is added per PI 2026-12-13 20:00:30 point 4
+「缺少了v6相关单节」 (0 interpretation, 0 extension; every characterization line below
+is verbatim-sourced).
 
-## 2. Version lineage — deposon v5 merged forward (0 split)
+### 2.1 v6 domain list (four 2026-12-13 domains · verbatim-sourced)
 
-v5 lineage face (甲读承录) = rev4.18 FREEZE v15 + 0.6B/4B experiment chains + v3 domain
-+ four theme chains + the V5-exec repo domain; merged forward with v6 in one pipeline,
-0 split; v5 heritage keeps current discipline; v6 domains stack on top (ratification
-batched to PI; reversal right PI). Plugin lineage:
+| # | v6 domain | PI frame verbatim | Source frame (sha256_16 [computed]) | Carrier in this repo |
+|---|---|---|---|---|
+| D1 | habit-herald strategic upgrade (habit-herald 战略升级) | 「……改为habit-herald-deposon，记忆harness与插件烂大街了，我们要做习惯harness与插件而走一条与claw与hermes不同的，原生deposon-habit层思路而不只memory的窄域sota……」 | PI 1213 ≈10:14:35 · `4e157909da91481b` | this repo = the upgrade carrier; `preview.16` candidate (dual-aspect double-binding generational upgrade `96a7a4b`) |
+| D2 | theory-line dynamics (理论线动基) | 「已三机关机，deposon理论面要动基了因而全线都要等理论线，物质能量信息时空抽象五维，抽象维是一切抽象向量的总称，deposon原理论面的以太空间亦然其中」 | PI 1213 ≈12:05:10 · `f77a9efab12c05b3` (two-frame archive) | 0 direct carrier in this repo (theory-line windows live on the governance surface) |
+| D3 | Ningzi worldview container (凝子世界观容器) | 「deposon凝子原本的世界观容器并未完整构建，既然野心要做habit-herald-deposon，就不能只有器官没有容器」 | PI 1213 ≈12:52:07 · `2b5a62669aad2142` | 0 direct carrier in this repo (container face lives on the governance surface) |
+| D4 | line-wide memory→habit rename (habit 全线改称) | 「全线升级，涉memory者均改名habit，含插件仓、插件包、计划书、readme、handoff等」 | PI 1213 10:39:06 · `871ff5edf1285aca` | exercised line-wide in commit `c541f93` (see §6) |
 
-| Position | Baseline | Where |
+### 2.2 v5/v6 merged advancement (「deposon v5同时合并推进」)
+
+The v5 lineage face — **rev4.18 FREEZE v15 + the 0.6B/4B experiment chains + the v3
+domain + the four theme chains + the V5-exec repo domain** — advances **merged with
+v6 in one pipeline (0 split)**: v5 heritage keeps current discipline; v6 domains
+stack on top (ratification batched to PI; reversal right PI). The plugin lineage
+keeps its two-position register (§4): the published `preview.15` stable face and the
+`preview.16` candidate frontier — the candidate frontier is the v6 carrier position
+of this repo.
+
+### 2.3 v6/v5 lineage table
+
+| Version | Face (verbatim-sourced from governance surface §三.1-A25) | State |
 |---|---|---|
-| Published (stable) | tag `v0.1.0-preview.15` → npm face (`main` `7d8ecb1`, pushed 2026-12-08 FF; npm publish gated on PI one-line per C-5/C3) | the plugin repository |
-| Development frontier (candidate) | `0.1.0-preview.16` candidate on branch `alice/phantom-dualbind-20261212`: `96a7a4b` (dual-aspect double-binding generational upgrade, preview.16 candidate) → `c541f93` (line-wide memory→habit word-face rename per PI 2026-12-13 10:39:06, 0 bump) → this README overwrite | local branch, **0 push 0 publish 0 tag** |
+| **deposon v5** | rev4.18 FREEZE v15 + 0.6B/4B experiment chains + v3 domain + four theme chains + `Deposon-V5-exec` repo domain | 「deposon v5同时合并推进」 — merged-forward |
+| **deposon v6** | habit-herald strategic upgrade + theory-line dynamics (理论线动基) + Ningzi worldview container (凝子世界观容器) + line-wide memory→habit rename | 「此即deposon v6」 — current verdict (PI 1213 14:04:09) |
+
+Working-ledger version lines (v3.x / v7.x on the project governance surface) continue
+unchanged (0 mixing); the deposon version verdict above is the program-version face.
 
 ## 3. Line-wide methodology: redundancy & iteration (PI 2026-12-13 14:04:09 verdict)
 
@@ -91,26 +119,41 @@ to PI; reversal right PI).
   policy; `.gitignore`, `CONTRIBUTING.md`).
 - **Superseded long-form prose**: the pre-overwrite mechanism narrative and the
   2026-12-08 alignment-baseline table are preserved verbatim in git history (anchor
-  commit `c541f93`, byte-recoverable); the operational facts they carried (tool
-  names, config keys, verification paths) are condensed above and unchanged in code.
+  commits `c541f93` → `c632815`, byte-recoverable); the operational facts they
+  carried (tool names, config keys, verification paths) are condensed above and
+  unchanged in code.
 
-## 5. Habit word-face final state (memory → habit)
+### Plugin lineage register
 
-PI 2026-12-13 10:39:06 frame verbatim (frame archive sha256_16 `871ff5edf1285aca` [computed]):
+| Position | Baseline | Where |
+|---|---|---|
+| Published (stable) | tag `v0.1.0-preview.15` → npm face (`main` `7d8ecb1`, pushed 2026-12-08 FF; npm publish gated on PI one-line per C-5/C3) | the plugin repository |
+| Development frontier (candidate) | `0.1.0-preview.16` candidate on branch `alice/phantom-dualbind-20261212`: `96a7a4b` (dual-aspect double-binding generational upgrade) → `c541f93` (line-wide memory→habit word-face rename, PI 1213 10:39:06, 0 bump) → `c632815` (v6-face README overwrite, PI 1213 14:04:09) → this English-primary + v6-section rewrite | local branch, pushed as the candidate branch (0 main movement; `main` stays `bdd8884`); 0 npm publish, 0 tag |
+
+## 5. Canon note (dual-aspect organs & true double-binding)
+
+The phantom-limb dual-aspect double-binding generational upgrade (`96a7a4b`,
+preview.16 candidate) is a **dual-aspect organ / true double-binding design**
+carried per the governance surface §三.1-A27 canon constraint: the three-repo README
+v6 face — this face included — does not deviate from the Deposon sci-fi-physics /
+abstract-dimension baseline and inherits the dual-aspect organ / true double-binding
+designs (0 reinterpretation; final authority PI).
+
+## 6. Habit word-face final state (memory → habit)
+
+PI 2026-12-13 10:39:06 frame verbatim (frame archive sha256_16 `871ff5edf1285aca`
+[computed]):
 
 > 「全线升级，涉memory者均改名habit，含插件仓、插件包、计划书、readme、handoff等」
-
-PI 2026-12-13 ≈10:14:35 strategic-upgrade frame verbatim excerpt (frame archive
-sha256_16 `4e157909da91481b` [computed]): 「……改为habit-herald-deposon，记忆harness与插件烂大街了，我们要做习惯harness与插件而走一条与claw与hermes不同的，原生deposon-habit层思路而不只memory的窄域sota……」
 
 Exercise note (first-reading self-exercise; ratification batched to PI): this repo's
 word-face was renamed line-wide in commit `c541f93` (tools `deposon_habit_write` /
 `deposon_habit_read`, `--habit-backend`, Habit store protocol, EN business words and
 ZH 习惯 across docs/UI), with registered exemptions (torch third-party API names;
-CHANGELOG historical lines verbatim); this README/README.zh.md overwrite is the
-readme-face carrier for the rename order (PI 2026-12-13 14:04:09).
+CHANGELOG historical lines verbatim); this README/README.zh.md pair is the
+readme-face carrier for the rename order (PI 2026-12-13 14:04:09 + 20:00:30 orders).
 
-## 6. Discipline & methodology pointers
+## 7. Discipline & pointers
 
 - **Six criteria** (PI 2026-12-07 standing): 大材小用 | 落到实处 | 与死同行
   (pre-registration · kill-lines) | FTFB | 物心回环 | 权责合一.
@@ -118,17 +161,22 @@ readme-face carrier for the rename order (PI 2026-12-13 14:04:09).
   are written down first; no public verdict claims until terminal review; negative
   results registered as-is (no gate tuning, no re-run to fill).
 - **append-only exception note**: append-only by default; **PI-ordered overwrite
-  update excepted** — this README pair rewrite is that exception exercised (PI
-  2026-12-13 14:04:09); scope not extended beyond the three repo READMEs.
+  update excepted** — this English-primary restructure + v6-section addendum is that
+  exception exercised inside the §三.1-A26 authorized domain (PI 2026-12-13 20:00:30,
+  points 3–4); scope not extended beyond the three-repo README face.
 - **Rights surface**: git push / npm publish / tags = project-owner (PI) reserved
-  domain; this window commits locally only (0 push, 0 publish, 0 tag).
+  domain; this window pushes the candidate branch via the example-60 anchored path
+  under the PI 1213 19:14:12 + standing push authorization face (ratification
+  batched); 0 force, 0 main movement, 0 npm publish, 0 tag.
 - **Credentials**: none in-repo, ever; environment/secret-store only.
 - **License**: MIT (Apache-2.0 kept as a recorded fallback option).
 
 ---
 
-*This README was overwritten by the three-repo README overwrite window (alice seat,
-2026-12-13), order source PI 1213 14:04:09 frame (`b1ee3a0f89458e1f` [computed]);
-pre-overwrite anchors commit `c541f93` (README.md `736857d35a214bcf` /
-README.zh.md `2313dce42143a8f3`); definition/interpretation/version-lineage final
-authority: the project owner; ratification batched; reversal right PI.*
+*This README pair was rewritten English-primary with a dedicated deposon-v6 section
+by the three-repo README English-primary & v6-section window (爱丽丝 / alice seat,
+algorithm architect, 2026-12-13), order source PI 1213 20:00:30 four-point order
+points 3–4, inside the §三.1-A26 overwrite-exception domain; pre-change anchors
+commit `c632815` (README.md `455889cf699b54bd` / README.zh.md `06f9fb3cb8642004`);
+definition / interpretation / version-lineage final authority: the project owner;
+ratification batched; reversal right PI.*

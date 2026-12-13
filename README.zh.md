@@ -1,30 +1,47 @@
-# dsh-plugin-deposon — deposon v6 面（habit 层战略升级承载位）
+# dsh-plugin-deposon — deposon v6 面（habit 层战略升级承载位）〔中文伴生件〕
 
-> **覆盖式更新注（PI 明令例外）**：本件与 [README.md](README.md) 由三仓README覆盖式更新窗（爱丽丝·算法架构师·task_id `6b1e3cbb4e580315d8b97adc`）按 PI 2026-12-13 14:04:09「覆盖式更新三仓readme」令覆盖式重写（append-only 红线「PI 明令覆盖式更新除外」行使径）。改前 byte 锚＝commit `c541f93`（本仓 `alice/phantom-dualbind-20261212` 窗前尖端）：README.md sha256_16 `736857d35a214bcf`（264 行）／README.zh.md sha256_16 `2313dce42143a8f3`（127 行）〔均实算〕——git 史即轮次账·0 删除语义·byte 级可回溯。`package.json` 版本 `0.1.0-preview.16` **0 bump**；**仓内其余文件 0 触**；0 push 0 npm publish 0 tag（项目所有者亲裁残余域）。
+> **语言位注（PI 1213 20:00:30 三点令行使）**：本仓 README 以 **[README.md](README.md)（英文）为主面**（「三仓readme应英文为主」行使径）·本件为**中文伴生件**（与主面同构·供中文读者·非独立主面）。本件与 README.md 由三仓README英文为主与v6节补全＋同步推送窗（爱丽丝·算法架构师·task_id `6b1e8e6f4e580315d8b9d7bd`）按 PI 2026-12-13 20:00:30 四点令之三/之四「三仓readme应英文为主，且缺少了v6相关单节」覆盖式重写（append-only 红线「PI 明令覆盖式更新除外」行使径·治理面 §三.1-A26 授权域·同域第二次行使）。改前 byte 锚＝commit `c632815`（本分支 `alice/phantom-dualbind-20261212` 窗前尖端）：README.md sha256_16 `455889cf699b54bd`（134 行/8,896 B）／README.zh.md sha256_16 `06f9fb3cb8642004`（63 行/7,738 B）〔均实算〕——git 史即轮次账·0 删除语义·byte 级可回溯。`package.json` 版本 `0.1.0-preview.16` **0 bump**；**仓内其余文件 0 触**；`main` 恒守 `bdd8884` 0 动；0 npm publish 0 tag（项目所有者亲裁残余域）。
 
 ## 1. 项目定位（此即 deposon v6）
 
-PI 2026-12-13 14:04:09 帧 verbatim（帧存件 sha256_16 `b1ee3a0f89458e1f`〔实算〕）：
+本仓＝**DeepSeek Harness（dsh）插件**：面向 LLM **习惯与选择行为** 的预注册实验 harness——可在 [dsh](https://github.com/deepseek-ai/deepseek-harness) 中安装与使用；按 v6 定性，本仓即 **habit 层战略升级承载位**（`habit-herald-deposon`·v6 域 D1）·现处 **preview.16 candidate** 位。判据冻结、读数包自含、双审证据链、门算术 **Lean + Python 双实现**仍为 harness 本核。项目版本现态定性＝**deposon v6**——专节见 §2。
+
+## 2. deposon v6 专节（dedicated section）
+
+**定性帧 verbatim（PI 2026-12-13 14:04:09·帧存件 sha256_16 `b1ee3a0f89458e1f`〔实算〕）**：
 
 > 「均采认追认确认，全线冗余与迭代，此即deposon v6，deposon v5同时合并推进，覆盖式更新三仓readme」
 
-**deposon v6＝项目版本现态定性**（甲读承录·定性/释义终权 PI·追认攒批·翻案权 PI）。v6 域＝**habit-herald 战略升级＋理论线动基＋凝子世界观容器＋habit 全线改称**等 2026-12-13 新域。本仓＝**DeepSeek Harness（dsh）插件**：面向 LLM **习惯与选择行为** 的预注册实验 harness——可在 [dsh](https://github.com/deepseek-ai/deepseek-harness) 中安装与使用；按 v6 定性，本仓即 **habit 层战略升级承载位**（`habit-herald-deposon`）·现处 **preview.16 candidate** 位。判据冻结、读数包自含、双审证据链、门算术 **Lean + Python 双实现**仍为 harness 本核。
+**deposon v6＝项目版本现态定性**（治理面 §三.1-A25·甲读承录·定性/释义/版本谱系终权 PI·追认攒批·翻案权 PI）。本专节按 PI 2026-12-13 20:00:30 四点令之四「缺少了v6相关单节」补立（0 释义 0 擅扩·定性词面逐行 verbatim 承录）。
 
-## 2. 版本谱系（deposon v5 同时合并推进·0 割裂）
+### 2.1 v6 域清单（四域·verbatim 承录）
 
-v5 版本谱系面（甲读承录）＝rev4.18 FREEZE v15＋0.6B/4B 实验链＋v3 域＋四主题链＋V5-exec 仓域；与 v6 单管道合并推进 0 割裂——v5 遗产面沿现行纪律继续·v6 新域叠加（追认攒批·翻案权 PI）。插件谱系：
+| # | v6 域 | PI 帧 verbatim | 源帧（sha256_16〔实算〕） | 本仓承载位 |
+|---|---|---|---|---|
+| D1 | habit-herald 战略升级 | 「……改为habit-herald-deposon，记忆harness与插件烂大街了，我们要做习惯harness与插件而走一条与claw与hermes不同的，原生deposon-habit层思路而不只memory的窄域sota……」 | PI 1213 ≈10:14:35 · `4e157909da91481b` | 本仓＝战略升级承载位·`preview.16` candidate（幻肢双面双绑代际升级 `96a7a4b`） |
+| D2 | 理论线动基 | 「已三机关机，deposon理论面要动基了因而全线都要等理论线，物质能量信息时空抽象五维，抽象维是一切抽象向量的总称，deposon原理论面的以太空间亦然其中」 | PI 1213 ≈12:05:10 · `f77a9efab12c05b3`（两帧合存） | 本仓 0 直承载位（理论线窗在治理面） |
+| D3 | 凝子世界观容器 | 「deposon凝子原本的世界观容器并未完整构建，既然野心要做habit-herald-deposon，就不能只有器官没有容器」 | PI 1213 ≈12:52:07 · `2b5a62669aad2142` | 本仓 0 直承载位（容器面在治理面） |
+| D4 | habit 全线改称 | 「全线升级，涉memory者均改名habit，含插件仓、插件包、计划书、readme、handoff等」 | PI 1213 10:39:06 · `871ff5edf1285aca` | 本仓 commit `c541f93` 全线行使（详 §6） |
 
-| 位 | 基线 | 位置 |
+### 2.2 v5/v6 合并推进面（「deposon v5同时合并推进」）
+
+v5 版本谱系面＝**rev4.18 FREEZE v15＋0.6B/4B 实验链＋v3 域＋四主题链＋V5-exec 仓域**——与 v6 **单管道合并推进（0 割裂）**：v5 遗产面沿现行纪律继续·v6 新域叠加（追认攒批候 PI·翻案权 PI）。插件谱系保持两位登记（§4）：发布位 `preview.15` 稳定面＋前沿位 `preview.16` candidate——前沿位即本仓 v6 承载位。
+
+### 2.3 v6/v5 谱系表
+
+| 版本 | 面（治理面 §三.1-A25 verbatim 承录） | 态 |
 |---|---|---|
-| 发布版（稳定） | tag `v0.1.0-preview.15` → npm 面（`main` `7d8ecb1`·2026-12-08 FF 推送；npm publish 门控候 PI 一行·C-5/C3 口径） | 插件仓 |
-| 开发前沿（candidate） | `0.1.0-preview.16` candidate·分支 `alice/phantom-dualbind-20261212`：`96a7a4b`（幻肢双面双绑代际升级·preview.16 candidate）→ `c541f93`（全线 memory→habit 词面改名·PI 2026-12-13 10:39:06 令·0 bump）→ 本次 README 覆盖式重写 | 本地分支·**0 push 0 publish 0 tag** |
+| **deposon v5** | rev4.18 FREEZE v15＋0.6B/4B 实验链＋v3 域＋四主题链＋`Deposon-V5-exec` 仓域 | 「deposon v5同时合并推进」——合并推进中 |
+| **deposon v6** | habit-herald 战略升级＋理论线动基＋凝子世界观容器＋habit 全线改称 | 「此即deposon v6」——现行定性（PI 1213 14:04:09） |
+
+工作账版本行（治理面 v3.x／v7.x）沿续 0 混用；上表 deposon 版本定性面为项目版本面。
 
 ## 3. 全线方法论：冗余与迭代（PI 2026-12-13 14:04:09 定性令）
 
 - **冗余**＝多径互备·失效安全向保守侧兜底。harness 内 instantiation：Lean 4 机证镜像与 Python 执行核逐轮交叉核对；读数包可由第三方从包内独立复算（不能从包内复算的数字不是读数）；负控必须 fail-loud。
 - **迭代**＝小步快跑·逐窗验收·候补窗直编沿。harness 内 instantiation：判据先冻结后跑·轮内 0 事后校准。
 
-全线常设方法论（项目治理面 §三.1-A25③ 升格位·追认攒批·翻案权 PI）。
+全线常设方法论（治理面 §三.1-A25③·追认攒批·翻案权 PI）。
 
 ## 4. 本仓角色（habit 层战略升级·preview.16 candidate）
 
@@ -37,27 +54,36 @@ v5 版本谱系面（甲读承录）＝rev4.18 FREEZE v15＋0.6B/4B 实验链＋
 - **更新与升级**：`node plugin/update.mjs selfcheck|plan|apply|rollback` 四支柱契约（版本单源＝`package.json`；engines 封顶；配置只增；账本数据 append-only 绝不迁移；代码面快照回滚）。era 握手：MCP `initialize` 自报 `era`＋`executorConfigDigest`。
 - **案头验证（除 GitHub 外 0 网络）**：`npm pack --dry-run`（打包完整性）·`git ls-remote`（可达性前置检查）·`node tests/test_plugin_load.mjs`（mock Cordis context·schema 齐平·真实账本回环含幻肢）·门自检（`python3 mcp/selftest_organ_v3.py`·`DEPOSON_EXECUTOR=0 python3 mcp/selftest_mcp.py`）——窗内行使 rc 如实报于窗回执（organ_v3／selftest 域）。
 - **文档指针**：[BENCHMARK.md](BENCHMARK.md)（门表与联合读数声明）·[SAFETY.md](SAFETY.md)（安全条款与止损）·[CONTRIBUTING.md](CONTRIBUTING.md)·[HANDOFF.md](HANDOFF.md)（时点交接·0 触）·[docs/thermo-generation.md](docs/thermo-generation.md)·[docs/](docs/)（证据轮指针与规范）。读数数据永不入仓（artifacts 政策·`.gitignore`/`CONTRIBUTING.md`）。
-- **被覆盖长文注**：改前机制叙事与 2026-12-08 对齐基线表 verbatim 留 git 史（锚 commit `c541f93`·byte 级可回溯）；其所载操作事实（工具名/配置键/验证径）已上行凝缩于本节·代码面 0 变。
+- **被覆盖长文注**：改前机制叙事与 2026-12-08 对齐基线表 verbatim 留 git 史（锚 commit `c541f93`→`c632815`·byte 级可回溯）；其所载操作事实（工具名/配置键/验证径）已上行凝缩于本节·代码面 0 变。
 
-## 5. habit 终态词面（memory/记忆 → habit/习惯）
+### 插件谱系登记表
+
+| 位 | 基线 | 位置 |
+|---|---|---|
+| 发布版（稳定） | tag `v0.1.0-preview.15` → npm 面（`main` `7d8ecb1`·2026-12-08 FF 推送；npm publish 门控候 PI 一行·C-5/C3 口径） | 插件仓 |
+| 开发前沿（candidate） | `0.1.0-preview.16` candidate·分支 `alice/phantom-dualbind-20261212`：`96a7a4b`（幻肢双面双绑代际升级）→ `c541f93`（全线 memory→habit 词面改名·PI 1213 10:39:06·0 bump）→ `c632815`（v6 面 README 覆盖·PI 1213 14:04:09）→ 本次英文为主＋v6 节改写 | 本地分支·已以候选分支名推远端（`main` 0 动·恒守 `bdd8884`）；0 npm publish 0 tag |
+
+## 5. 守正注（双象器官·真双绑）
+
+幻肢双面双绑代际升级（`96a7a4b`·preview.16 candidate）系**双象器官／真双绑设计**承载——按治理面 §三.1-A27 守正创新 canon 约束：三仓 README v6 面（含本面）不偏离 Deposon 科幻物理／抽象维科幻物理基线·继承双象器官／真双绑等既有设计（0 释义·终裁 PI）。
+
+## 6. habit 终态词面（memory/记忆 → habit/习惯）
 
 PI 2026-12-13 10:39:06 帧 verbatim（帧存件 sha256_16 `871ff5edf1285aca`〔实算〕）：
 
 > 「全线升级，涉memory者均改名habit，含插件仓、插件包、计划书、readme、handoff等」
 
-PI 2026-12-13 ≈10:14:35 战略升级帧 verbatim 承引（帧存件 sha256_16 `4e157909da91481b`〔实算〕）：「……改为habit-herald-deposon，记忆harness与插件烂大街了，我们要做习惯harness与插件而走一条与claw与hermes不同的，原生deposon-habit层思路而不只memory的窄域sota……」
+行使注（甲读自择行使·追认攒批）：本仓词面已于 commit `c541f93` 全线改名（工具名 `deposon_habit_write`/`deposon_habit_read`·`--habit-backend`·协议词 Habit store protocol·英文业务词与中文「习惯」全链）·在册豁免位（torch 第三方 API 名；CHANGELOG 历史行 verbatim）；本 README/README.zh.md 双件即改名令 readme 面行使载体（PI 2026-12-13 14:04:09＋20:00:30 令）。
 
-行使注（甲读自择行使·追认攒批）：本仓词面已于 commit `c541f93` 全线改名（工具名 `deposon_habit_write`/`deposon_habit_read`·`--habit-backend`·协议词 Habit store protocol·英文业务词与中文「习惯」全链）·在册豁免位（torch 第三方 API 名；CHANGELOG 历史行 verbatim）；本 README/README.zh.md 覆盖式重写即改名令 readme 面行使载体（PI 2026-12-13 14:04:09 令）。
-
-## 6. 纪律与方法论指针
+## 7. 纪律与方法论指针
 
 - **六准则**（PI 2026-12-07 重申常设）：大材小用｜落到实处｜与死同行（预注册·判死线）｜FTFB（虚实回环·科幻自洽）｜物心回环｜权责合一。
 - **预注册／判死线**：门定义/阈值/失败路径先写死再跑；终审前不做公开裁定声明；负结果按原样登记（0 调门·0 补跑）。
-- **append-only 例外注**：常规 append-only·**PI 明令覆盖式更新除外**——本次 README 双件覆盖式重写即该例外行使径（PI 2026-12-13 14:04:09）·越域 0 擅扩。
-- **权属面**：git push／npm publish／tag＝项目所有者（PI）亲裁残余域·本窗仅本地 commit。
+- **append-only 例外注**：常规 append-only·**PI 明令覆盖式更新除外**——本次英文为主重构＋v6 节补立即该例外行使径（治理面 §三.1-A26 授权域内·PI 2026-12-13 20:00:30 三/之四点）·越域 0 擅扩。
+- **权属面**：git push／npm publish／tag＝项目所有者（PI）亲裁残余域·本窗沿第 60 例正锚径推候选分支（PI 1213 19:14:12＋standing 推送授权面·追认攒批）；0 force 0 main 动 0 npm publish 0 tag。
 - **凭据**：0 入仓·永然；仅环境变量/秘密存储。
 - **许可**：MIT（Apache-2.0 备案在册）。
 
 ---
 
-*本 README 由三仓README覆盖式更新窗（爱丽丝·算法架构师·2026-12-13）覆盖式重写·令源 PI 1213 14:04:09 帧（帧存 `b1ee3a0f89458e1f`〔实算〕）·改前锚 commit `c541f93`（README.md `736857d35a214bcf`／README.zh.md `2313dce42143a8f3`）·定性/释义/版本谱系终裁 PI·追认攒批·翻案权 PI。*
+*本 README 双件由三仓README英文为主与v6节补全＋同步推送窗（爱丽丝·算法架构师·2026-12-13）覆盖式重写·令源 PI 1213 20:00:30 四点令之三/之四（§三.1-A26 授权域内）·改前锚 commit `c632815`（README.md `455889cf699b54bd`／README.zh.md `06f9fb3cb8642004`）·定性/释义/版本谱系终裁 PI·追认攒批·翻案权 PI。*
