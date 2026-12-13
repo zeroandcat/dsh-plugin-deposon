@@ -1,264 +1,134 @@
-# dsh-plugin-deposon
+# dsh-plugin-deposon — deposon v6 face (habit-layer strategic upgrade carrier)
 
-**A DeepSeek Harness (dsh) plugin**: a pre-registered experiment harness for
-probing LLM **habit and selection behavior**, installable and usable from
-inside [dsh](https://github.com/deepseek-ai/deepseek-harness). Frozen
-criteria, self-contained readings packages, a dual-review evidence chain,
-and **Lean + Python dual implementations** of the gate arithmetic.
+> **Overwrite note (PI-ordered exception)**: this README and [README.zh.md](README.zh.md)
+> were overwritten in place by the three-repo README overwrite window (alice seat,
+> algorithm architect, task `6b1e3cbb4e580315d8b97adc`) per the PI 2026-12-13 14:04:09
+> order 「覆盖式更新三仓readme」 (append-only red line: "PI-ordered overwrite update
+> excepted"). Pre-overwrite byte anchors = commit `c541f93` (this branch
+> `alice/phantom-dualbind-20261212` pre-window tip): README.md sha256_16
+> `736857d35a214bcf` (264 lines) / README.zh.md sha256_16 `2313dce42143a8f3` (127
+> lines) [computed] — git history is the round ledger, nothing deleted,
+> byte-recoverable. `package.json` version `0.1.0-preview.16` **0 bump**; **no other
+> file in this repo is touched**; 0 push, 0 npm publish, 0 tag (project-owner reserved
+> domain).
 
-What makes this harness unusual:
+## 1. Project positioning — 「此即deposon v6」
 
-- **Pre-registered criteria, frozen before every run.** Gate definitions,
-  thresholds, and failure paths are written down first; no post-hoc
-  calibration inside a round. Negative controls must fail loud.
-- **Self-contained readings packages.** Every round ships a package that a
-  third party can recompute from the package alone: MANIFEST with content
-  hashes, frozen criteria and tool copies, per-op ledgers, logs, and a
-  recompute script. If a number cannot be recomputed, it is not a reading.
-- **Dual implementations of the gates.** Gate arithmetic exists as Python
-  (execution) and as Lean 4 theorems (machine-checked adjudication,
-  core-only, zero sorry debt); the two are cross-checked per round.
-- **Judgment-line v1.1 interfaces.** Three plugin-faced pins for verdict
-  hygiene: a *measure-locator gate* (a judgment must declare its measure and
-  granularity, recompute-checked — flattened-unit mis-reads are rejected
-  before adjudication), a *raw-full logging obligation* (accepted, rejected,
-  and parse-failed responses all carry verbatim text), and *three-band
-  adjudication* (only the pre-registered primary band adjudicates; reference
-  and annotation bands report side-by-side, never decide — machine-checked
-  in Lean). See `docs/judgment-v11.md`.
-- **Judge-strictness and slot-space caliber gauges (preview.5/7/8).** A judge
-  must be calibrated before its marks adjudicate (interface D,
-  `docs/judgment-v12-strictness.md`); a reused dispersion statistic must
-  survive the center-caliber decomposition `E[(x-c)^2] = Var(x) + (mean-c)^2`
-  — the position term must not dominate it (interface F,
-  `docs/slot-space-caliber.md`, published case: a direction flip 2.473 ->
-  0.0087 from one stowaway cross-line center constant; preview.8 closes the
-  denominator declaration: the share is `pos_term / moment`, never
-  `pos_term / uniform_var`). The six-family linkage table
-  (`docs/family-linkage.md`, interface E) is fully linked as of preview.8 —
-  every iteration family's readings package anchor is registered in
-  `docs/evidence-rounds.md`, with the per-row judgment logged.
-- **Readings-package completeness validator + Lean mirror close-out
-  (preview.9).** `gates/readout_completeness.py` (interface G) scores any
-  readings package against the eight required contents of
-  `docs/readings-package-spec.md` (MANIFEST sha256_12 + mtime with the
-  zero-post-delivery-modification red line, frozen criteria, frozen tool
-  copy, blind faces, per-round logs, key-level per-op ledger, readout JSON,
-  recompute script with identity check); a missing key-level ledger makes
-  key-level gates **UNDECIDABLE**, never silently passed. The Lean mirror of
-  the slot-space caliber gate is cross-checked statement by statement
-  (`gates/slot_space_crosscheck.py`), and the f3 solve-judge carries a
-  calibration face (`gates/descrev_calibration.py`): the published DR-2
-  judge reading is INCONCLUSIVE for strictness (no D-marginal) while its
-  pre-registered main-1 face stands side by side.
-- **Joint readings.** Readings are a joint product of model x harness;
-  every report line carries the locked-baseline self-check line
-  (models / seed / frozen faces / tool hashes).
-- **The habit harness proper ships in-repo — two layers, not just tools.**
-  (a) *Core layer*: the condensate-field container formalized in Lean 4
-  (`harness/NingziContainer.lean`, core-only) and instantiated as an
-  append-only external ledger with DR-4 render-surface semantics (reads
-  return rendered `key: text` lines, never raw records); (b) *interface
-  layer*: a standalone stdio MCP server (`mcp/`, protocol `2024-11-05`)
-  exposing `deposon_habit_write` / `deposon_habit_read` as a thin surface
-  over the core. The core runs import-direct with zero transport
-  dependencies and survives model swaps and process restarts by
-  construction; its self-test runs in CI.
-- **Thermodynamic ledger + phantom limb (preview.10).** The habit ledger
-  now carries a thermodynamic layer (`mcp/thermo_core.py`): every injected
-  row holds integer exergy that is attributed to exactly four accounts — Φ
-  (transmitted), R (reflected), D (dissipated), U (in presence) — with the
-  conservation core `E⁰ = Φ + R + D + U` checked fail-loud after every
-  operation and the settlement being a pure event-stream replay (**self-
-  settling, no external reconciler**). Reads pass a gate: accepted rows are
-  transmitted, rejected rows pay their own exergy into D (entropy output),
-  and dissipated habit is reflected as `⟨幻肢⟩` phantom-limb lines (felt,
-  never recovered, zero source text replayed). The dissipation channel
-  utilisation `D / E⁰_rows` moves from 0 % by construction to 69.23 % on
-  the frozen 500-op trace (decay / horizon / evict / supersede / gate
-  rejection), the price being a 50.31 % -> 47.85 % specific-key hit rate
-  (another 2.45 % honestly reflected as phantom lines). The Lean mirror
-  `harness/DeposonThermo.lean` machine-checks conservation per transition
-  (15 theorems, 0 sorry, axioms ⊆ {propext, Quot.sound}; per-theorem
-  `#print axioms` audited by `harness/lean_axiom_audit.py`), cross-checked
-  against the Python core on the same hand-computed settlement vector
-  (`mcp/thermo_crosscheck.py`). The dsh plugin face hosts the MCP server
-  and injects the phantom-limb belief block as a system-prompt section
-  (protocol text only, zero habit data). See `docs/thermo-generation.md`.
+PI 2026-12-13 14:04:09 frame verbatim (frame archive sha256_16 `b1ee3a0f89458e1f` [computed]):
 
-## Status: v0.x preview — aligned baseline (2026-12-08, E-7 taskbook re-referencing window: governance-state refresh — night mode / machine window / pipeline sequence carried in `HANDOFF.md`; table rows refreshed by the 7d8ecb1 push window)
+> 「均采认追认确认，全线冗余与迭代，此即deposon v6，deposon v5同时合并推进，覆盖式更新三仓readme」
 
-**This is an early preview.** Expect compatibility-breaking changes without
-notice. The core chain runner module is staged for a following release; the
-recompute path is fully functional. No public verdict claims are made from
-this repository until the terminal review of the experiment series; negative
-results are registered as-is (no gate tuning, no re-run to fill).
+**deposon v6 = the program's current version verdict** (甲读承录; definition &
+interpretation authority: the project owner; ratification batched to PI). v6 domain =
+**habit-herald strategic upgrade + theory-line dynamics (理论线动基) + Ningzi worldview
+container (凝子世界观容器) + line-wide memory→habit rename**, etc. This repo = a
+**DeepSeek Harness (dsh) plugin**: a pre-registered experiment harness for probing LLM
+**habit and selection behavior**, installable and usable from inside
+[dsh](https://github.com/deepseek-ai/deepseek-harness) — and, as of the v6 verdict, the
+**habit-layer strategic upgrade carrier** (`habit-herald-deposon`) at the
+**preview.16 candidate** position. Frozen criteria, self-contained readings packages, a
+dual-review evidence chain, and **Lean + Python dual implementations** of the gate
+arithmetic remain the harness core.
 
-The project's three repositories are aligned on one baseline:
+## 2. Version lineage — deposon v5 merged forward (0 split)
 
-| Component | Baseline | Where |
+v5 lineage face (甲读承录) = rev4.18 FREEZE v15 + 0.6B/4B experiment chains + v3 domain
++ four theme chains + the V5-exec repo domain; merged forward with v6 in one pipeline,
+0 split; v5 heritage keeps current discipline; v6 domains stack on top (ratification
+batched to PI; reversal right PI). Plugin lineage:
+
+| Position | Baseline | Where |
 |---|---|---|
-| Release (stable) | tag `v0.1.0-preview.11` → commit `5efc158` (CI green; the commit the paper's Access section cites) | the plugin repository `zeroandcat/dsh-plugin-deposon` |
-| Development frontier | branch tip `6ea7853` on `main` (the `c6-eng-20261206` branch merged FF 2026-12-08 per PI D-1 all-adopt: `docs/organ_registry.md` organ-registry enrollment `8ede5a6` + `mcp/backflow_reflector.py` K-C backflow inverse-observer surface tool `6ea7853`, 0 recovery 0 backflow by A4 axiom) with the preview.15 docs+version bump on top; preview.14 was a docs-only bump on `b/organ-v311-preview11` `535b433` with tag `v0.1.0-preview.14`; **pushed 2026-12-08 (FF, 0 force)** by the alice-seat three-repo push window (npm publish gated on PI one-line per C-5/C3) | the plugin repository |
-| Pinned ignition components | `irreversible_executor.py` `d2189f2c4f1e585e` · `thermo_core.py` `f47d4ab7700c4533` · executor self-test, pinned copy `62cb86c40a805b56` · Lean companion `IrreversibleDeposon.lean` `0decb3a4059fd9e4` (58 theorems) | the plugin repository / registered in the criteria file |
-| Experiment criteria | `criteria_v3` v1.2 frozen (`9d10c2b3b4c577f7`) plus the numeric backfill v1.2.1 (`horizon.value = 12`, `46e057711035e9b3`); gates G-C1 / G-A2 / G-A3 / G-B; validator verdicts registered 2026-11-27 morning (see Experiment status) | registered in the experiment receipt packs; not stored in this repository |
-| Manuscript | revision 4.17 (commit `2c8252f`, tex `582031697650be00`, 530 lines, 30 pages) of the v5preR3 manuscript, frozen as FREEZE v13 at the branch tip `dea75bc`, on branch `private/v5preR3` of the public repository `zeroandcat/Deposon` (77 commits; not merged into that repository's `main` — unrelated histories, editorial decision pending) | the public repository |
-| Experiment status | the two-host three-arm chain (A: executor + honest signal · B: executor + inverse signal · C: frozen / legacy backend) completed on both hosts (six arms, exit 0, guard 0 ALERT, automatic shutdown after the chain); the readings validator (criteria v1.2.1) verdicts are registered as-is: main gate G-A2 not passed (probe hits 0/256 on both executor arms — negative result), G-A3 / G-B not passed, the structural (true dual-binding) positions all pass, G-C1 out-of-band and registered in parallel to the confirmation rounds (re-judgement requires a new criteria freeze, pending); same seed replicated across hosts (probe hits 0 on all six machine-arms) | — |
-| dsh compatibility | implemented on the `b/organ-v311-preview11` line (preview.12, merged and pushed 2026-11-27): `node plugin/update.mjs selfcheck|plan|apply|rollback` under the four-pillar contract (version single-source, capped engines ranges, additive-only config, append-only ledger data never migrated, code-face rollback snapshots); the MCP server self-reports its ledger era (`initialize` → `era` / `executorConfigDigest`), era mismatch fail-louds (anti crosstalk) | the plugin repository |
+| Published (stable) | tag `v0.1.0-preview.15` → npm face (`main` `7d8ecb1`, pushed 2026-12-08 FF; npm publish gated on PI one-line per C-5/C3) | the plugin repository |
+| Development frontier (candidate) | `0.1.0-preview.16` candidate on branch `alice/phantom-dualbind-20261212`: `96a7a4b` (dual-aspect double-binding generational upgrade, preview.16 candidate) → `c541f93` (line-wide memory→habit word-face rename per PI 2026-12-13 10:39:06, 0 bump) → this README overwrite | local branch, **0 push 0 publish 0 tag** |
 
-Point-in-time handoff: [HANDOFF.md](HANDOFF.md).
+## 3. Line-wide methodology: redundancy & iteration (PI 2026-12-13 14:04:09 verdict)
 
-## Install as a dsh plugin
+- **Redundancy (冗余)** = multi-path mutual backup; fail-safe toward the conservative
+  side. Harness-native instantiations: Lean 4 machine-checked mirrors cross-checked
+  against the Python execution core per round; readings packages recomputable by a
+  third party from the package alone (a number that cannot be recomputed is not a
+  reading); negative controls must fail loud.
+- **Iteration (迭代)** = small fast steps; per-window acceptance; candidate-window
+  direct-enlistment carried. Harness-native instantiation: pre-registered frozen
+  criteria before every run — no post-hoc calibration inside a round.
 
-This repository follows the [dsh](https://github.com/deepseek-ai/deepseek-harness)
-plugin conventions (`dsh-plugin-<name>` repository naming, the `dsh-plugin`
-topic for discoverability, an npm package declaring `dsh.bundle.patch`, and a
-Cordis `apply(ctx, config)` entry):
+Line-wide standing methodology (governance surface §三.1-A25③; ratification batched
+to PI; reversal right PI).
 
-```bash
-# from a running dsh agent / Web UI plugin manager:
-dsh plugin add https://github.com/zeroandcat/dsh-plugin-deposon
+## 4. This repo's role — habit-layer strategic upgrade (preview.16 candidate)
 
-# or from a local clone (path: spec):
-dsh plugin add path:./dsh-plugin-deposon
-```
+- **Install (dsh plugin conventions)**:
+  ```bash
+  dsh plugin add https://github.com/zeroandcat/dsh-plugin-deposon   # from a running dsh agent / Web UI plugin manager
+  dsh plugin add path:./dsh-plugin-deposon                          # or from a local clone (path: spec)
+  ```
+  Mounts as bundle entry `deposon` (`cordis.patch.yml`); agent-callable surfaces:
+  `deposon_gate_check` / `/deposon-gate-check`, the living-water tools
+  `deposon_habit_write` / `deposon_habit_read`, the self-settling
+  `deposon_thermo_audit` (read-only) and `deposon_thermo_settle` (`close=true` =
+  unit close-out), the phantom-limb belief block + counts-only brief on
+  `ctx.systemPrompt`, and `/deposon-belief` / `/deposon-thermo-audit`. Config keys
+  and `DEPOSON_*` env are additive-only; ledger data is never migrated in place
+  (append-only; era separation by design, mismatch fail-louds).
+- **Update / upgrade**: `node plugin/update.mjs selfcheck|plan|apply|rollback` under
+  the four-pillar contract (version single-source = `package.json`; capped engines
+  ranges; additive-only config; append-only ledger data never migrated; code-face
+  rollback snapshots). Era handshake: MCP `initialize` self-reports `era` +
+  `executorConfigDigest`.
+- **Desk-level verification (no network beyond GitHub)**: `npm pack --dry-run`
+  (packaging integrity), `git ls-remote` (reachability precheck), `node
+  tests/test_plugin_load.mjs` (mock Cordis context, tool-schema parity, real ledger
+  round trip incl. phantom limb), plus the gate self-tests
+  (`python3 mcp/selftest_organ_v3.py`, `DEPOSON_EXECUTOR=0 python3
+  mcp/selftest_mcp.py`) — window-exercised rc values are reported in the window
+  receipt (organ_v3 / selftest domain).
+- **Docs pointers**: [BENCHMARK.md](BENCHMARK.md) (gates & joint-readings disclosure) ·
+  [SAFETY.md](SAFETY.md) (run-safety & stop-loss) · [CONTRIBUTING.md](CONTRIBUTING.md) ·
+  [HANDOFF.md](HANDOFF.md) (point-in-time handoff, untouched) ·
+  [docs/thermo-generation.md](docs/thermo-generation.md) · [docs/](docs/) (evidence
+  rounds, specs, alignment map). Readings data never enters this repository (artifacts
+  policy; `.gitignore`, `CONTRIBUTING.md`).
+- **Superseded long-form prose**: the pre-overwrite mechanism narrative and the
+  2026-12-08 alignment-baseline table are preserved verbatim in git history (anchor
+  commit `c541f93`, byte-recoverable); the operational facts they carried (tool
+  names, config keys, verification paths) are condensed above and unchanged in code.
 
-Once installed, the plugin mounts as bundle entry `deposon` (see
-`cordis.patch.yml`) and exposes the gates self-test as an agent-callable
-surface (`deposon_gate_check` / `/deposon-gate-check`). Configuration keys
-(`python`, `timeoutMs`) are consumed via the patch config or `DEPOSON_*`
-environment variables.
+## 5. Habit word-face final state (memory → habit)
 
-**Thermo face (preview.10).** The same bundle entry hosts the habit organ:
-the living-water tools `deposon_habit_write` / `deposon_habit_read`, the
-self-settling `deposon_thermo_audit` (read-only) and `deposon_thermo_settle`
-(`close=true` = unit close-out, U→0) are forwarded to `mcp/mcp_server.py`
-over stdio JSON-RPC (one lazily spawned child, respawned if it exits); the
-phantom-limb belief block (`mcp/phantom_limb.zh.txt` / `.en.txt`, protocol
-text only) is injected as a system-prompt section and a counts-only brief
-(live rows / phantom limbs) as runtime context; `/deposon-belief` prints the
-block, `/deposon-thermo-audit` runs the audit. Every write/read receipt
-carries a thermodynamic footer (Φ / R / D / U · dissipation utilisation).
-Configuration keys: `ledger` (default `~/.deposon/ledger.jsonl`, survives
-model swaps), `lang` (`zh|en|both`), `belief`, `brief`, `footer`, `thermo`
-(JSON parameter override), `toolTimeoutMs`; env overrides
-`DEPOSON_LEDGER`, `DEPOSON_PL_LANG`, `DEPOSON_BELIEF`,
-`DEPOSON_THERMO_BRIEF`, `DEPOSON_THERMO_FOOTER`, `DEPOSON_THERMO`,
-`DEPOSON_TOOL_TIMEOUT_MS`. The gate-check surface is untouched.
+PI 2026-12-13 10:39:06 frame verbatim (frame archive sha256_16 `871ff5edf1285aca` [computed]):
 
-Desk-level install verification (no network beyond GitHub): `npm pack
---dry-run` (packaged bundle integrity), `git ls-remote` (the reachability
-precheck dsh's plugin manager runs before installing), and
-`node tests/test_plugin_load.mjs` (loads the plugin on a mock Cordis context
-carrying the dsh-native `ctx.tools.register` / `ctx.systemPrompt` registries,
-asserts tool-schema parity against the live MCP `tools/list`, and actually
-invokes the tool bodies — 34 checks, including a real ledger round trip
-write → read → audit → settle close → phantom limb, and running the gates
-self-test).
+> 「全线升级，涉memory者均改名habit，含插件仓、插件包、计划书、readme、handoff等」
 
-> Preview-era note: dsh is a developer preview with announced
-> compatibility-breaking changes. The `apply` contract, bundle declaration,
-> and config consumption here are the stable surface; agent-tool registration
-> probes known API shapes defensively.
+PI 2026-12-13 ≈10:14:35 strategic-upgrade frame verbatim excerpt (frame archive
+sha256_16 `4e157909da91481b` [computed]): 「……改为habit-herald-deposon，记忆harness与插件烂大街了，我们要做习惯harness与插件而走一条与claw与hermes不同的，原生deposon-habit层思路而不只memory的窄域sota……」
 
-## Update / upgrade (deepseek-harness contract, preview.12)
+Exercise note (first-reading self-exercise; ratification batched to PI): this repo's
+word-face was renamed line-wide in commit `c541f93` (tools `deposon_habit_write` /
+`deposon_habit_read`, `--habit-backend`, Habit store protocol, EN business words and
+ZH 习惯 across docs/UI), with registered exemptions (torch third-party API names;
+CHANGELOG historical lines verbatim); this README/README.zh.md overwrite is the
+readme-face carrier for the rename order (PI 2026-12-13 14:04:09).
 
-The plugin follows the dsh plugin contract for update/upgrade along four pillars:
+## 6. Discipline & methodology pointers
 
-- **Version**: `package.json` is the single version source — the MCP `clientInfo`
-  handshake and the update tooling read it (no hand-written version strings).
-- **Dependency**: `engines.node >=22` and `engines.dsh >=0.1.0 <0.2.0` (dsh is a
-  developer preview with announced breaking changes, so the range is capped);
-  `cryptography>=41` is a hard requirement **only for the executor face** — since
-  preview.12 the E-off face is stdlib-only (lazy executor import, missing
-  dependency fail-louds with an explicit message, no silent downgrade).
-- **Config**: bundle-patch config keys and `DEPOSON_*` env are additive-only
-  across releases. Ledger data is **never migrated in place** (append-only;
-  era separation is by design — an executor-era ledger read on the preview.10
-  face fail-louds, and vice versa).
-- **Rollback**: `apply` snapshots the code face to `.deposon-rollback/<ts>/`
-  before touching anything and auto-restores it if the post-install selfcheck
-  fails. `ledger.jsonl` / `*.pool` / `~/.deposon` live outside the snapshot by
-  construction — data is never rolled back.
+- **Six criteria** (PI 2026-12-07 standing): 大材小用 | 落到实处 | 与死同行
+  (pre-registration · kill-lines) | FTFB | 物心回环 | 权责合一.
+- **Preregistration / kill-lines**: gate definitions, thresholds, and failure paths
+  are written down first; no public verdict claims until terminal review; negative
+  results registered as-is (no gate tuning, no re-run to fill).
+- **append-only exception note**: append-only by default; **PI-ordered overwrite
+  update excepted** — this README pair rewrite is that exception exercised (PI
+  2026-12-13 14:04:09); scope not extended beyond the three repo READMEs.
+- **Rights surface**: git push / npm publish / tags = project-owner (PI) reserved
+  domain; this window commits locally only (0 push, 0 publish, 0 tag).
+- **Credentials**: none in-repo, ever; environment/secret-store only.
+- **License**: MIT (Apache-2.0 kept as a recorded fallback option).
 
-```bash
-node plugin/update.mjs selfcheck                 # dependency pillar (read-only)
-node plugin/update.mjs plan [--src <path>] [--ledger <p>]   # plan JSON, exit 0|2
-node plugin/update.mjs apply --src path:<local-tree>        # snapshot → install → selfcheck → (auto-rollback on fail)
-node plugin/update.mjs rollback                  # restore the latest code-face snapshot
-# remote sources (git/npm) print the host command sequence (dsh plugin add = re-install = upgrade)
-```
+---
 
-Era handshake (preview.12): the MCP `initialize` response self-reports
-`era` (`"executor" | "preview.10"`) plus an `executorConfigDigest`; drivers and
-selftests declare an expected era and fail loud on mismatch (anti arm-crosstalk).
-
-## Quickstart (recompute)
-
-```bash
-# one shot, no clone (fetches this repo via npm's git resolver, runs every
-# gate self-test + the plugin-load smoke + packaging integrity):
-npx -y github:zeroandcat/dsh-plugin-deposon#v0.1.0-preview.10
-
-# score a readings package against the 8 required contents (exit 0 = complete):
-python gates/readout_completeness.py /path/to/readings-package            # JSON verdict
-python gates/readout_completeness.py /path/to/readings-package --run-recompute   # + identity check
-
-# with a readings package directory at hand:
-READINGS_PACKAGE_DIR=/path/to/readings-package python scripts/g6f_recalc.py
-# gate arithmetic self-test (pure math, no data needed):
-python tests/test_gates.py
-
-# thermodynamic ledger (preview.10): before/after on the same frozen 500-op trace
-# (utilisation 0 % -> 69.23 %, hit rate 50.31 % -> 47.85 %, phantom lines 2.45 %):
-python mcp/thermo_demo.py
-# Lean <-> Python conservation cross-check on the hand-computed settlement vector:
-python mcp/thermo_crosscheck.py
-# per-theorem axiom audit (compiles DeposonThermo.lean when `lean` is on PATH):
-python harness/lean_axiom_audit.py
-```
-
-## Repository layout
-
-| path | content |
-|---|---|
-| `harness/` | launch-family entry points (env-parameterized) + `NingziContainer.lean` (condensate-field container, Lean 4 formalization, core-only) + `DeposonThermo.lean` (thermodynamic ledger conservation, 15 theorems, per-theorem `#print axioms`; `lean_axiom_audit.py` audits the compile log) |
-| `mcp/` | habit harness proper as a standalone stdio MCP instance: core layer (external append-only ledger, DR-4 render surface) + thermodynamic layer (`thermo_core.py`: four-account exergy, gate, phantom limb, self-settling) + `deposon_habit_write`/`deposon_habit_read`/`deposon_thermo_audit`/`deposon_thermo_settle` tool surface + phantom-limb belief block (`phantom_limb.*.txt`) + `thermo_cli.py` + before/after demo (`thermo_demo.py`) + self-test and cross-checks (all run in CI) |
-| `plugin/` | dsh plugin entry (Cordis `apply(ctx, config)`): gate-check surface + thermo face (hosts the MCP server over stdio, registers the four tools on `ctx.tools`, injects the belief block on `ctx.systemPrompt`) |
-| `frozen/` | frozen faces (blind K_h mapping, seed) |
-| `gates/` | gate specifications: Lean + Python dual implementations, incl. judgment-line v1.1 interfaces (gauge / raw-full / three-band), the preview.5 judge-strictness gauge + six-family linkage validator, and the preview.7 slot-space caliber gauge (six-family table fully linked in preview.8; see `docs/judgment-v12-strictness.md`, `docs/family-linkage.md`, `docs/slot-space-caliber.md`) |
-| `cordis.patch.yml` | dsh bundle declaration (profile patch consumed by dsh plugin manager) |
-| `package.json` | npm package: dsh plugin metadata (`dsh.bundle.patch`, `engines.dsh`) |
-| `mocks/` | mock certifications incl. PC-lockin negative control |
-| `scripts/` | recompute script family |
-| `docs/` | evidence-round pointers, locked-baseline spec, package spec, alignment map, thermodynamic-generation change note (`thermo-generation.md`) |
-| `BENCHMARK.md` | gate table & joint-readings disclosure |
-| `SAFETY.md` | run-safety clauses (PR-1/2/3, stop-loss semantics) |
-
-Readings data never enters this repository (artifacts policy, see
-`.gitignore` and `CONTRIBUTING.md`).
-
-## Documentation
-
-- [BENCHMARK.md](BENCHMARK.md) - gates, formalized criteria, plugin validity
-- [SAFETY.md](SAFETY.md) - protection clauses & stop-loss semantics
-- [CONTRIBUTING.md](CONTRIBUTING.md) - ground rules for contributions
-- [README.zh.md](README.zh.md) - Chinese README (中文说明)
-- [HANDOFF.md](HANDOFF.md) - point-in-time handoff (2026-11-27)
-- [docs/thermo-generation.md](docs/thermo-generation.md) - preview.10 change note: dissipation-channel utilisation, self-settling ledger path, the hit-rate price and phantom-limb readback
-- [docs/](docs/) - evidence rounds, specs, alignment map
-
-## License
-
-MIT. (Apache-2.0 kept as a recorded fallback option.)
-
-## Citation
-
-```bibtex
-@misc{dsh-plugin-deposon,
-  title  = {dsh-plugin-deposon: a pre-registered habit-probe experiment harness as a DeepSeek Harness plugin},
-  note   = {v0.x preview; joint readings of model x harness; recompute-from-package},
-  year   = {2026},
-  url    = {https://github.com/zeroandcat/dsh-plugin-deposon}
-}
-```
+*This README was overwritten by the three-repo README overwrite window (alice seat,
+2026-12-13), order source PI 1213 14:04:09 frame (`b1ee3a0f89458e1f` [computed]);
+pre-overwrite anchors commit `c541f93` (README.md `736857d35a214bcf` /
+README.zh.md `2313dce42143a8f3`); definition/interpretation/version-lineage final
+authority: the project owner; ratification batched; reversal right PI.*
