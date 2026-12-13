@@ -61,7 +61,7 @@ v3.1 review (kimi round6·双审代裁·PI 00:05) — 三条口径钉死：
     统计侧信道（长度分布有偏时长度携带信息）——后者是声明的接受风险·桶化只粗化不消除。
 
 v3.1.1 (查理 R3 候位①·管理员 00:59 派·kimi＋Lean 双审)：可读表（幻肢行）边界——记录键 record_key
-  （`TBody.key`·记忆地址·调用方选定）与 DEK（`Row.dek`·加密钥·散失即毁）是两个对象；R3 稿面
+  （`TBody.key`·习惯地址·调用方选定）与 DEK（`Row.dek`·加密钥·散失即毁）是两个对象；R3 稿面
   「key」一词撞车（kimi R6-1）。本件把两种可读表形态都建模并证其边界：
     K-in  `ReadKin`  = (record_key, mass, cause, t)            —— 逐碑渲染·含记录键（现役 phantom_line 形态）
     K-out `ReadKout` = (mass, cause, t)                        —— 不渲染记录键·以查询前缀寻址
@@ -451,7 +451,7 @@ theorem read_surface_unchanged_by_readback (s : V3State) (rid c : RowId) (cP : N
 
 /-- 可读表形态 K-in：逐碑渲染·含记录键（现役 `phantom_line` 形态：key／mass／cause／t_dep）。 -/
 structure ReadKin where
-  key : String        -- record key（记忆地址·调用方选定）——**不是 DEK**
+  key : String        -- record key（习惯地址·调用方选定）——**不是 DEK**
   mass : Nat
   cause : String
   t : Nat

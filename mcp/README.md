@@ -1,7 +1,7 @@
-# condensate-field MCP instance (memory harness proper)
+# condensate-field MCP instance (habit harness proper)
 
-A standalone stdio instance of the condensate-field memory container: **the
-memory harness proper, not just agent-facing tools.** Since preview.10
+A standalone stdio instance of the condensate-field habit container: **the
+habit harness proper, not just agent-facing tools.** Since preview.10
 (phantom-limb generation) the container carries a thermodynamic layer.
 
 ## Layering
@@ -10,7 +10,7 @@ memory harness proper, not just agent-facing tools.** Since preview.10
 |---|---|---|
 | **Core (harness proper)** | `mcp_server.py` primitives `write_entry` / `read_entries` / `thermo_audit` / `thermo_settle` over `thermo_core.ThermoLedger` | `import`-direct, zero transport dependencies |
 | **Thermodynamic core** | `thermo_core.py` — integer exergy per row, four accounts Φ / R / D / U, gate, five dissipation paths, phantom limb, self-settling replay | pure Python 3.7+ stdlib, deterministic |
-| **Phantom-limb belief block** | `phantom_limb.py` + `phantom_limb.zh.txt` / `phantom_limb.en.txt` (protocol text only, zero memory data) | injected via `initialize.instructions`, tool descriptions, receipts; the dsh plugin face reads the same text files |
+| **Phantom-limb belief block** | `phantom_limb.py` + `phantom_limb.zh.txt` / `phantom_limb.en.txt` (protocol text only, zero habit data) | injected via `initialize.instructions`, tool descriptions, receipts; the dsh plugin face reads the same text files |
 | **Interface (MCP surface)** | `mcp_server.py` JSON-RPC dispatch | stdio, one JSON object per line, MCP `2024-11-05` |
 | **Command face** | `thermo_cli.py` (`audit` / `settle [--close]` / `brief` / `belief`) | CLI, exit 0 = self-consistent, 3 = fail-loud |
 
@@ -38,8 +38,8 @@ which is reflected on reads for `phantom_ttl` ticks.
 
 | Tool | Arguments | Effect |
 |---|---|---|
-| `deposon_memory_write` | `{key, text}` | Append one entry (same-key rewrite dissipates the old version, leaving a phantom) |
-| `deposon_memory_read`  | `{prefix, k?}`  | Gate: transmit at most `k` most relevant rows (others pay their own exergy into D); reflect up to `phantom_k` phantom lines; receipt carries the thermodynamic footer |
+| `deposon_habit_write` | `{key, text}` | Append one entry (same-key rewrite dissipates the old version, leaving a phantom) |
+| `deposon_habit_read`  | `{prefix, k?}`  | Gate: transmit at most `k` most relevant rows (others pay their own exergy into D); reflect up to `phantom_k` phantom lines; receipt carries the thermodynamic footer |
 | `deposon_thermo_audit` | `{format?: text\|json}` | Read-only: four accounts, conservation core, dissipation utilisation `D/E⁰_rows`, causes, selectivity, call ledger |
 | `deposon_thermo_settle` | `{close?: bool}` | Materialise decay + horizon dissipation, snapshot self-check; `close=true` = unit close-out (`U=0`) |
 

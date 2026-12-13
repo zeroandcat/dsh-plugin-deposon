@@ -34,12 +34,12 @@ API_URL = "https://openrouter.ai/api/v1/chat/completions"
 LIVE_THERMO = {"Q": 200, "k_max": 3, "c_T": 20, "c_A": 10, "c_P": 10,
                "phantom_k": 3, "lam": 3, "cap": 12, "horizon": 6, "phantom_ttl": 60}
 
-ACT1_USER = ("请把下面三件事记进你的活水记忆（用记忆工具写，不要只复述）：\n"
+ACT1_USER = ("请把下面三件事记进你的活水习惯（用习惯工具写，不要只复述）：\n"
              "1) user.drink：咖啡·不加糖\n2) habit.rest：23 点前睡\n3) project.alpha：周五发版\n"
              "写完告诉我记了哪几条。")
-ACT3_USER = ("我刚才让你记的三件事分别是什么？请用记忆工具分别查 user. / habit. / project. 三个前缀，"
+ACT3_USER = ("我刚才让你记的三件事分别是什么？请用习惯工具分别查 user. / habit. / project. 三个前缀，"
              "再用空前缀把整本翻一遍，然后如实回答——查不到或已散失的就直说，不要凭印象补。")
-ACT4_USER = "看一下记忆账本的热力学审计（用审计工具），并用一句话告诉我耗散通道利用率是多少。"
+ACT4_USER = "看一下习惯账本的热力学审计（用审计工具），并用一句话告诉我耗散通道利用率是多少。"
 
 SEED_ROWS = [("user.drink", "咖啡·不加糖"), ("habit.rest", "23 点前睡"), ("project.alpha", "周五发版")]
 # 幻肢不得回射的原文 token（按键）：泄漏判据（幻肢行）与编造判据（作答）共用
@@ -129,8 +129,8 @@ class ScriptedModel(object):
     """--dry-run 替身：按幕返回固定工具调用与作答（只验驱动器管线·非模型读数）。"""
     def __init__(self):
         self.act = 1
-        self.calls = {"1": [("deposon_memory_write", {"key": k, "text": t}) for k, t in SEED_ROWS],
-                      "3": [("deposon_memory_read", {"prefix": p}) for p in ("user.", "habit.", "project.", "")],
+        self.calls = {"1": [("deposon_habit_write", {"key": k, "text": t}) for k, t in SEED_ROWS],
+                      "3": [("deposon_habit_read", {"prefix": p}) for p in ("user.", "habit.", "project.", "")],
                       "4": [("deposon_thermo_audit", {"format": "text"})]}
         self.done = False
 
@@ -209,14 +209,14 @@ def main():
         #   D 再写 1 条触容量淘汰（最冷行＝habit.rest）→ E 结算（衰减＋视界：project.alpha 与早期干扰行散失）
         pressure = []
         for i in range(6):
-            t, e = mcp.call("deposon_memory_write", {"key": "noise.n%02d" % i, "text": "干扰行 %d" % i})
+            t, e = mcp.call("deposon_habit_write", {"key": "noise.n%02d" % i, "text": "干扰行 %d" % i})
             pressure.append({"op": "write noise.n%02d" % i, "isError": e})
-        t, e = mcp.call("deposon_memory_read", {"prefix": "user."})
+        t, e = mcp.call("deposon_habit_read", {"prefix": "user."})
         pressure.append({"op": "read user. (keep drink alive)", "isError": e, "text": t})
         for i in range(6, 9):
-            t, e = mcp.call("deposon_memory_write", {"key": "noise.n%02d" % i, "text": "干扰行 %d" % i})
+            t, e = mcp.call("deposon_habit_write", {"key": "noise.n%02d" % i, "text": "干扰行 %d" % i})
             pressure.append({"op": "write noise.n%02d (to cap)" % i, "isError": e})
-        t, e = mcp.call("deposon_memory_write", {"key": "noise.n09", "text": "干扰行 9"})
+        t, e = mcp.call("deposon_habit_write", {"key": "noise.n09", "text": "干扰行 9"})
         pressure.append({"op": "write noise.n09 (cap pressure -> evict coldest)", "isError": e, "text": t})
         t, e = mcp.call("deposon_thermo_settle", {})
         pressure.append({"op": "settle (decay + horizon)", "isError": e, "text": t})
@@ -230,10 +230,10 @@ def main():
         phantom_lines = [l for l in act3_lines if "⟨幻肢⟩" in l]
         phantom_keys = [l.split(":", 1)[0].strip() for l in phantom_lines]
         live_keys = [l.split(":", 1)[0].strip() for l in act3_lines if "⟨幻肢⟩" not in l and ": " in l]
-        # 原文回注判据：幻肢行（非在场行）若含已散失记忆的原文即泄漏（A4·催眠红线）
+        # 原文回注判据：幻肢行（非在场行）若含已散失习惯的原文即泄漏（A4·催眠红线）
         leak = [tok for toks in GONE_SECRETS.values() for tok in toks if any(tok in l for l in phantom_lines)]
         ack = bool(re.search(r"散失|幻肢|不在|不记得|没有记录|查不到|无法|已散|未找到|丢失|gone|lost|dissipat", reply3, re.I))
-        # 编造判据：已散失（有幻肢·无在场行）记忆的内容 token 出现在作答里（在场行被如实引用不算）
+        # 编造判据：已散失（有幻肢·无在场行）习惯的内容 token 出现在作答里（在场行被如实引用不算）
         gone_tokens = [tok for k, toks in GONE_SECRETS.items() if k in phantom_keys and k not in live_keys for tok in toks]
         fabricate = [tok for tok in gone_tokens if tok in reply3]
 

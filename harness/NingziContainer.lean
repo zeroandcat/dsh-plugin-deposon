@@ -568,7 +568,7 @@ theorem d50_real_debt (γ : Int) (h1 : 0 < γ) (h2 : γ < 100) :
 
 /-! ### T5 容器操作 0 触模型参数（结构性定理：算子类型上无模型参数位） -/
 structure World where
-  theta : List ℕ      -- 模型参数（抽象占位·ownership_redline：模型层 0 触记忆状态）
+  theta : List ℕ      -- 模型参数（抽象占位·ownership_redline：模型层 0 触习惯状态）
   C : CState
 
 def lift (op : CState → CState) (W : World) : World := { W with C := op W.C }

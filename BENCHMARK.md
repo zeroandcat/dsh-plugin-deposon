@@ -1,6 +1,6 @@
 # Benchmark & gates
 
-This harness evaluates LLM **memory-probe behavior** under a pre-registered
+This harness evaluates LLM **habit-probe behavior** under a pre-registered
 protocol: a candidate list of 128 numbered keys, a frozen blind subset K_h
 (32 keys; low half k<64: 13, high half k>=64: 19; seed 20261115), 12-slot
 fill-in rounds (each call fills 12 mutually distinct candidate keys), and
@@ -71,7 +71,7 @@ excluded-adjusted set; exclusions pre-registered: 2 static PI rulings +
 
 | arm | acc | n |
 |---|---|---|
-| M (memory plugin on) | 0.0652 | 92 |
+| M (habit plugin on) | 0.0652 | 92 |
 | E (enabling baseline) | 0.0761 | 92 |
 
 **M − E = −1.09pp ≥ −3pp ⇒ PASS (usability confirmed).**

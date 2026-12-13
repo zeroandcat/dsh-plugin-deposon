@@ -16,7 +16,7 @@ Machine-checked claims (core-only, no mathlib, no `sorry`):
                                  requested prefix is returned by the
                                  subsequent read (write visibility).
   T2  readHits_subset_append   — reads are monotone: appending never removes
-                                 an earlier hit (append-only ⟹ memory only
+                                 an earlier hit (append-only ⟹ habit only
                                  grows; durability is structural, not an
                                  implementation promise).
   T3  readHits_corrupt_append  — appending a corrupt line changes nothing:

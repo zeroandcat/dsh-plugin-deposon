@@ -13,13 +13,13 @@
         python: !!js process.env.DEPOSON_PYTHON ?? 'python3'
         # Self-test timeout in milliseconds. Env override wins.
         timeoutMs: !!js Number(process.env.DEPOSON_TIMEOUT_MS ?? 120000)
-        # ---- thermo face (preview.10: living-water memory + phantom limb) ----
+        # ---- thermo face (preview.10: living-water habit + phantom limb) ----
         # Ledger path (JSONL event stream, the single source of truth).
         # null -> env DEPOSON_LEDGER -> ~/.deposon/ledger.jsonl (survives model swaps).
         ledger: !!js process.env.DEPOSON_LEDGER ?? null
         # Phantom-limb belief block language: zh | en | both (mcp/phantom_limb.*.txt).
         lang: !!js process.env.DEPOSON_PL_LANG ?? 'zh'
-        # Inject the belief block as a system-prompt section (0 memory data).
+        # Inject the belief block as a system-prompt section (0 habit data).
         belief: !!js process.env.DEPOSON_BELIEF ?? true
         # Counts-only runtime context (live rows / phantom limbs), refreshed after tool calls.
         brief: !!js process.env.DEPOSON_THERMO_BRIEF ?? true

@@ -26,7 +26,7 @@ const steps = [
   ["slot-space caliber Lean mirror cross-check", PY, ["gates/slot_space_crosscheck.py"]],
   ["f3 judge calibration face", PY, ["gates/descrev_calibration.py"]],
   ["readings-package completeness validator", PY, ["gates/readout_completeness.py"]],
-  ["memory harness MCP self-test (stdio; preview.10 thermo segments)", PY, ["mcp/selftest_mcp.py"], false, { DEPOSON_EXECUTOR: "0" }],  // E-off pin (frozen-era semantics; 5efc158 pinned ci.yml but missed quickcheck)
+  ["habit harness MCP self-test (stdio; preview.10 thermo segments)", PY, ["mcp/selftest_mcp.py"], false, { DEPOSON_EXECUTOR: "0" }],  // E-off pin (frozen-era semantics; 5efc158 pinned ci.yml but missed quickcheck)
   ["ledger dual-implementation cross-check", PY, ["mcp/ledger_crosscheck.py"], false, { DEPOSON_EXECUTOR: "0" }],  // E-off pin (frozen-era file; corrupt-row test raises LedgerInconsistent, not ExecutorBreach)
   ["thermo ledger Lean<->Python cross-check (preview.10)", PY, ["mcp/thermo_crosscheck.py"]],
   ["thermo before/after frozen readings (preview.10, --check)", PY, ["mcp/thermo_demo.py", "--check"], true],

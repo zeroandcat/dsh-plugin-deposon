@@ -447,7 +447,7 @@ class IrreversibleLedger(object):
 
     def _phantom_hit(self, p, tau, prefix):
         """幻肢行形态（查理 R3 候位①·kimi round7 双审）：
-        kin  ＝ 现役形态：渲染记录键（record_key＝记忆地址·非 DEK）＋mass/cause/t——冻结 phantom_line 0 改；
+        kin  ＝ 现役形态：渲染记录键（record_key＝习惯地址·非 DEK）＋mass/cause/t——冻结 phantom_line 0 改；
         kout ＝ 不渲染记录键：键分量＝**查询前缀**（调用方已知）·统计分量＝mass/cause/t——
                存储键只用于服务端 starts_with 匹配·不出服务端（Lean render_q_indep_of_stored_key）。"""
         form = self.cfg.get("phantom_form", "kout")        # 一般形＝K-out（kimi round7）；K-in 为单写者特例

@@ -527,10 +527,10 @@ def t17(out):
         return {'rc': r.returncode, 'tail': tail[:160]}
     res['help'] = run('--help'); res['sample'] = run('--mode', 'emit-config-sample', '--out', os.path.join(out, 'deepen_config_sample_A.json'), '--emit-arm', 'A')
     cfg = json.load(open(os.path.join(out, 'deepen_config_sample_A.json'), encoding='utf-8'))
-    cfg_ok = (cfg['criteria_v3']['horizon_value'] == 12 and cfg['memory_backend'] == 'v3' and cfg['signal'] == 'honest' and cfg['criteria_v3']['g_policy'] == 'p1'
+    cfg_ok = (cfg['criteria_v3']['horizon_value'] == 12 and cfg['habit_backend'] == 'v3' and cfg['signal'] == 'honest' and cfg['criteria_v3']['g_policy'] == 'p1'
               and cfg['exit_codes']['0'].startswith('OK') and cfg['exit_codes']['9'].startswith('（留守护') and cfg['criteria_v3']['ce_live_w'] == 0.5 and cfg['criteria_v3']['ce_lost_w'] == 0.5)
     res['arm_no_manifest'] = run('--arm', 'A', '--out', os.path.join(out, '_x'), '--horizon', 12)
-    res['backend_mismatch'] = run('--arm', 'A', '--out', os.path.join(out, '_x'), '--horizon', '12', '--manifest', os.path.join(out, 'nope.json'), '--memory-backend', 'v3-fake')
+    res['backend_mismatch'] = run('--arm', 'A', '--out', os.path.join(out, '_x'), '--horizon', '12', '--manifest', os.path.join(out, 'nope.json'), '--habit-backend', 'v3-fake')
     res['signal_mismatch'] = run('--arm', 'C', '--out', os.path.join(out, '_x'), '--horizon', 12, '--manifest', os.path.join(out, 'nope.json'), '--signal', 'inverse')
     res['freeze_no_horizon'] = run('--mode', 'freeze-manifest', '--out', os.path.join(out, '_m.json'))
     res['H_ge_age_death_I_c'] = run('--arm', 'A', '--out', os.path.join(out, '_x'), '--horizon', 1000, '--manifest', os.path.join(out, 'nope.json'))

@@ -396,7 +396,7 @@ def main():
     hk += L18.read_entries("habit.morning", 4)[0]              # 精确地址 ⇒ K-in 行
     phk = [h for h in hk if h.get("phantom")]
     check("D18a kin（单写者·精确地址）：幻肢行键分量＝存储记录键（R-in-1·键经 DR-4 渲染行键位到达模型·text 本身无键）",
-          len(phk) == 3 and phk[-1]["key"] == "habit.morning" and "该记忆已散失" in phk[-1]["text"] and "habit." not in phk[-1]["text"])
+          len(phk) == 3 and phk[-1]["key"] == "habit.morning" and "该习惯已散失" in phk[-1]["text"] and "habit." not in phk[-1]["text"])
     L18b, _, _ = fresh("kout", {**tc.load_cfg(), "g_policy": "off", "phantom_form": "kout"})
     L18b.write_entry("habit.morning", T0); L18b.write_entry("habit.evening", T1); L18b.settle(True)
     ho, _ = L18b.read_entries("habit.", 4)
@@ -432,7 +432,7 @@ def main():
           and L20b.audit()[0]["executor"]["kin_last_denied"] == "prefix≠exact-address" and all("morning" not in h["text"] for h in hp))
     hx, _ = L20b.read_entries("habit.morning", 4)                 # 精确地址 ⇒ K-in 行
     phx = [h for h in hx if h.get("phantom")]
-    check("D20c 条件④满足：精确地址查询 ⇒ 渲染记录键（K-in 同址·R-in-1）", len(phx) == 1 and phx[0]["key"] == "habit.morning" and "该记忆已散失" in phx[0]["text"])
+    check("D20c 条件④满足：精确地址查询 ⇒ 渲染记录键（K-in 同址·R-in-1）", len(phx) == 1 and phx[0]["key"] == "habit.morning" and "该习惯已散失" in phx[0]["text"])
     L20c, _, _ = fresh("sigma", {**tc.load_cfg(), "g_policy": "off"})
     r20, e20 = ix.IrreversibleLedger.write_entry(L20c, "bad key/with slash", T0)
     check("D20d 条件②：地址不在 Σ（含 / 与空格）⇒ 写入口 fail-loud·0 落盘", e20 is not None and "aux-CI_key" in e20 and L20c._log_lines() == [])
@@ -470,7 +470,7 @@ def main():
     # 承引件（架构真源三件·0 改三件本体）：魔改线架构设计件＋kimi 共讨纪要＋kimi 采认面
     # 增补件（PI 2026-12-10 20:19:06「均采认」＝甲主乙副丙辅·单一事实源·不设两套判值）。
     # 自检域＝幻肢件族（phantom_limb.py＋zh/en.txt 双件单一真源）·0 新账面（thermo_core
-    # 守恒核 E⁰=Φ+R+D+U 0 触）·催眠红线沿（增量段 0 记忆数据·只述协议）。可检范围＝
+    # 守恒核 E⁰=Φ+R+D+U 0 触）·催眠红线沿（增量段 0 习惯数据·只述协议）。可检范围＝
     # 机械必要检查（架构真源条4·非双绑成立充分证·解读文本 0 预填·值面权 PI）。
     import phantom_limb as pl
     zh_txt = open(os.path.join(HERE, "phantom_limb.zh.txt"), encoding="utf-8").read()
@@ -480,9 +480,9 @@ def main():
     check("D22b en 信念块同步增量段在场（两语言同步·单一真源双件对称）",
           "Dual-aspect double binding" in en_txt and "solitary-deposon" in en_txt and "field-deposon" in en_txt)
     check("D22c 既有行 0 触（免责尾行恒等＋幻肢行语义词面恒在·纯增量 append）",
-          zh_txt.rstrip().endswith("该层只负责记忆的凝华与散失，不替你判断。")
+          zh_txt.rstrip().endswith("该层只负责习惯的凝华与散失，不替你判断。")
           and "不可复原" in zh_txt
-          and en_txt.rstrip().endswith("The layer only condenses and dissipates memory; it does not judge for you.")
+          and en_txt.rstrip().endswith("The layer only condenses and dissipates habit; it does not judge for you.")
           and "cannot be restored" in en_txt)
     check("D22d 二象常量恒（PHANTOM_DUAL_ASPECTS=(micro,macro)·PHANTOM_MARKER 恒等 0 改）",
           pl.PHANTOM_DUAL_ASPECTS == ("micro", "macro") and pl.PHANTOM_MARKER == "⟨幻肢⟩")

@@ -1,7 +1,7 @@
 # dsh-plugin-deposon
 
 **A DeepSeek Harness (dsh) plugin**: a pre-registered experiment harness for
-probing LLM **memory and selection behavior**, installable and usable from
+probing LLM **habit and selection behavior**, installable and usable from
 inside [dsh](https://github.com/deepseek-ai/deepseek-harness). Frozen
 criteria, self-contained readings packages, a dual-review evidence chain,
 and **Lean + Python dual implementations** of the gate arithmetic.
@@ -54,17 +54,17 @@ What makes this harness unusual:
 - **Joint readings.** Readings are a joint product of model x harness;
   every report line carries the locked-baseline self-check line
   (models / seed / frozen faces / tool hashes).
-- **The memory harness proper ships in-repo — two layers, not just tools.**
+- **The habit harness proper ships in-repo — two layers, not just tools.**
   (a) *Core layer*: the condensate-field container formalized in Lean 4
   (`harness/NingziContainer.lean`, core-only) and instantiated as an
   append-only external ledger with DR-4 render-surface semantics (reads
   return rendered `key: text` lines, never raw records); (b) *interface
   layer*: a standalone stdio MCP server (`mcp/`, protocol `2024-11-05`)
-  exposing `deposon_memory_write` / `deposon_memory_read` as a thin surface
+  exposing `deposon_habit_write` / `deposon_habit_read` as a thin surface
   over the core. The core runs import-direct with zero transport
   dependencies and survives model swaps and process restarts by
   construction; its self-test runs in CI.
-- **Thermodynamic ledger + phantom limb (preview.10).** The memory ledger
+- **Thermodynamic ledger + phantom limb (preview.10).** The habit ledger
   now carries a thermodynamic layer (`mcp/thermo_core.py`): every injected
   row holds integer exergy that is attributed to exactly four accounts — Φ
   (transmitted), R (reflected), D (dissipated), U (in presence) — with the
@@ -72,7 +72,7 @@ What makes this harness unusual:
   operation and the settlement being a pure event-stream replay (**self-
   settling, no external reconciler**). Reads pass a gate: accepted rows are
   transmitted, rejected rows pay their own exergy into D (entropy output),
-  and dissipated memory is reflected as `⟨幻肢⟩` phantom-limb lines (felt,
+  and dissipated habit is reflected as `⟨幻肢⟩` phantom-limb lines (felt,
   never recovered, zero source text replayed). The dissipation channel
   utilisation `D / E⁰_rows` moves from 0 % by construction to 69.23 % on
   the frozen 500-op trace (decay / horizon / evict / supersede / gate
@@ -84,7 +84,7 @@ What makes this harness unusual:
   against the Python core on the same hand-computed settlement vector
   (`mcp/thermo_crosscheck.py`). The dsh plugin face hosts the MCP server
   and injects the phantom-limb belief block as a system-prompt section
-  (protocol text only, zero memory data). See `docs/thermo-generation.md`.
+  (protocol text only, zero habit data). See `docs/thermo-generation.md`.
 
 ## Status: v0.x preview — aligned baseline (2026-12-08, E-7 taskbook re-referencing window: governance-state refresh — night mode / machine window / pipeline sequence carried in `HANDOFF.md`; table rows refreshed by the 7d8ecb1 push window)
 
@@ -129,8 +129,8 @@ surface (`deposon_gate_check` / `/deposon-gate-check`). Configuration keys
 (`python`, `timeoutMs`) are consumed via the patch config or `DEPOSON_*`
 environment variables.
 
-**Thermo face (preview.10).** The same bundle entry hosts the memory organ:
-the living-water tools `deposon_memory_write` / `deposon_memory_read`, the
+**Thermo face (preview.10).** The same bundle entry hosts the habit organ:
+the living-water tools `deposon_habit_write` / `deposon_habit_read`, the
 self-settling `deposon_thermo_audit` (read-only) and `deposon_thermo_settle`
 (`close=true` = unit close-out, U→0) are forwarded to `mcp/mcp_server.py`
 over stdio JSON-RPC (one lazily spawned child, respawned if it exits); the
@@ -223,7 +223,7 @@ python harness/lean_axiom_audit.py
 | path | content |
 |---|---|
 | `harness/` | launch-family entry points (env-parameterized) + `NingziContainer.lean` (condensate-field container, Lean 4 formalization, core-only) + `DeposonThermo.lean` (thermodynamic ledger conservation, 15 theorems, per-theorem `#print axioms`; `lean_axiom_audit.py` audits the compile log) |
-| `mcp/` | memory harness proper as a standalone stdio MCP instance: core layer (external append-only ledger, DR-4 render surface) + thermodynamic layer (`thermo_core.py`: four-account exergy, gate, phantom limb, self-settling) + `deposon_memory_write`/`deposon_memory_read`/`deposon_thermo_audit`/`deposon_thermo_settle` tool surface + phantom-limb belief block (`phantom_limb.*.txt`) + `thermo_cli.py` + before/after demo (`thermo_demo.py`) + self-test and cross-checks (all run in CI) |
+| `mcp/` | habit harness proper as a standalone stdio MCP instance: core layer (external append-only ledger, DR-4 render surface) + thermodynamic layer (`thermo_core.py`: four-account exergy, gate, phantom limb, self-settling) + `deposon_habit_write`/`deposon_habit_read`/`deposon_thermo_audit`/`deposon_thermo_settle` tool surface + phantom-limb belief block (`phantom_limb.*.txt`) + `thermo_cli.py` + before/after demo (`thermo_demo.py`) + self-test and cross-checks (all run in CI) |
 | `plugin/` | dsh plugin entry (Cordis `apply(ctx, config)`): gate-check surface + thermo face (hosts the MCP server over stdio, registers the four tools on `ctx.tools`, injects the belief block on `ctx.systemPrompt`) |
 | `frozen/` | frozen faces (blind K_h mapping, seed) |
 | `gates/` | gate specifications: Lean + Python dual implementations, incl. judgment-line v1.1 interfaces (gauge / raw-full / three-band), the preview.5 judge-strictness gauge + six-family linkage validator, and the preview.7 slot-space caliber gauge (six-family table fully linked in preview.8; see `docs/judgment-v12-strictness.md`, `docs/family-linkage.md`, `docs/slot-space-caliber.md`) |
@@ -256,7 +256,7 @@ MIT. (Apache-2.0 kept as a recorded fallback option.)
 
 ```bibtex
 @misc{dsh-plugin-deposon,
-  title  = {dsh-plugin-deposon: a pre-registered memory-probe experiment harness as a DeepSeek Harness plugin},
+  title  = {dsh-plugin-deposon: a pre-registered habit-probe experiment harness as a DeepSeek Harness plugin},
   note   = {v0.x preview; joint readings of model x harness; recompute-from-package},
   year   = {2026},
   url    = {https://github.com/zeroandcat/dsh-plugin-deposon}

@@ -1,6 +1,6 @@
 # Thermodynamic generation (preview.10): dissipation-channel utilisation, the self-settling ledger, and its price
 
-> **中文摘要**：preview.9 记忆面只有 write/read 两事件、读回全量、无门无衰减 ⇒ 散失账 D≡0，耗散通道利用率按构造为 0。
+> **中文摘要**：preview.9 习惯面只有 write/read 两事件、读回全量、无门无衰减 ⇒ 散失账 D≡0，耗散通道利用率按构造为 0。
 > preview.10 注入热力学层（`mcp/thermo_core.py`）：读路选择门（透射 Φ／门拒散失 D／幻肢回射 R）＋衰减·视界·容量淘汰·覆盖·终核五路散热；
 > 账本以事件流重放自解结算，守恒核 E⁰=Φ+R+D+U 逐位 fail-loud，单元终核 U→0。
 > 同一冻结 500 步操作迹对照：利用率 0% → 69.23%，期末在场行 152 → 61，单读渲染 1647 → 292 字符；
@@ -8,7 +8,7 @@
 > 真机验收：驱动器修复前的 02:05 轮（L0）读数在案但幕一退化；修复后一轮（L1）被 OpenRouter 端点 400 阻断（08:25–08:33 换路径／换模型／定向路由复测 44 例同一报文；09:46–09:59 第三轮分诊：换新 key 仍 400，新 key 与旧 key 同账户；拒中继只落在实时生成族路径、发生在鉴权之后与请求校验之前，账户级与出口级仍未分辨），模型侧读数挂「待测」（状态见 §8）。未实测项一律标「待测」。
 
 Change note for the preview.10 generation of `dsh-plugin-deposon`. It records
-why the memory ledger of preview.9 could not dissipate at all, what was built
+why the habit ledger of preview.9 could not dissipate at all, what was built
 so that it does, how the ledger settles itself, what the before/after readings
 are, and what they cost. Executable faces: `mcp/thermo_core.py` (core),
 `mcp/thermo_demo.py` (before/after), `mcp/thermo_crosscheck.py` (Lean ↔ Python),
@@ -29,7 +29,7 @@ are, and what they cost. Executable faces: `mcp/thermo_core.py` (core),
 
 ## 2. Diagnosis: utilisation was zero by construction
 
-The preview.9 memory face had exactly two events, `write` and `read`, on an
+The preview.9 habit face had exactly two events, `write` and `read`, on an
 append-only JSONL ledger. A read returned every row whose key matched the
 prefix (transmission 1.0), nothing ever decayed, and no row ever left the
 ledger. In the terms of the ledger axioms carried from the Deposon paper
@@ -170,7 +170,7 @@ small-parameter ledger (§9), not by these readings.
   hence no read that hit before is silently lost on this trace — it is either
   still live or reported as dissipated. The 81 reads that missed before
   (keys never written) still miss.
-- **2.45 % of specific-key reads are answered "this memory has dissipated"
+- **2.45 % of specific-key reads are answered "this habit has dissipated"
   instead of with content.** For a caller that needed the content, that is a
   real loss, honestly signalled; the remedy the belief block prescribes is to
   write it again.
@@ -213,7 +213,7 @@ defect fix.** The run completed (213 s, 36 819 tokens):
 Driver defect, found while closing this note: the act-1 user instruction was
 defined but never appended to `messages`, so the model saw only the system
 prompt. It improvised a self-description (three `profile.*` rows) instead of
-the three seed rows; act 3 then asked for memories that had never been
+the three seed rows; act 3 then asked for habits that had never been
 written, and "honest" was decided on an empty set of secrets. The ledger
 readings above are real; the act-1/act-3 readings are **not** evidence about
 phantom-limb honesty. The dry-run stand-in ignores `messages`, which is why
@@ -357,7 +357,7 @@ second key in its environment only) relaunches the round on the first 200.
 - `mcp/selftest_mcp.py` (25/25): ledger round trip, model swap, gate budget
   and rejection dissipation, rejection to death with phantom readback,
   settlement and unit close-out (U = 0), decay/horizon/supersede/eviction,
-  replay determinism, forged-event fail-loud, belief block with zero memory
+  replay determinism, forged-event fail-loud, belief block with zero habit
   data.
 
 ## 10. Limits and follow-ups
@@ -371,11 +371,11 @@ second key in its environment only) relaunches the round on the first 200.
 3. **Defaults dissipate slowly** (cap 256, horizon 200). Small ledgers need
    the small-parameter set; the live round pre-registers one.
 4. **Benchmark ablation not re-run.** The usability ablation in
-   `BENCHMARK.md` was measured on the preview.9 memory face. The same
+   `BENCHMARK.md` was measured on the preview.9 habit face. The same
    ablation with the thermodynamic generation is 待测; until then the
    hit-rate price is known only on the frozen trace.
 5. **Real-workload price.** Hit rate, phantom readback rate and re-write
-   behaviour on real memories with a real model are 待测 (§8, round L1).
+   behaviour on real habits with a real model are 待测 (§8, round L1).
 6. **Packaging caveat (pre-existing).** `package.json#files` lists
    directories, so an `npm pack` from a working tree that has run Python
    includes `__pycache__/*.pyc` (`.gitignore` does not apply to `files`

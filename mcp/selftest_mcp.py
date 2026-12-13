@@ -3,7 +3,7 @@
 # ============================================================================
 # 凝子场 MCP 实例 · 本地 stdio 自测（selftest_mcp.py · 幻肢代）
 # ----------------------------------------------------------------------------
-# 段零 harness 本体直调（本体层先行·memory harness proper, not just tools）:
+# 段零 harness 本体直调（本体层先行·habit harness proper, not just tools）:
 #   绕过 stdio/MCP 传输层·import 直调本体原语
 # 三段（stdio 握手·工具枚举·工具调用）:
 #   段一 initialize · 段二 tools/list · 段三 tools/call（write/read 回环）
@@ -117,17 +117,17 @@ def main():
         # ---------- 段二 · tools/list ----------
         r = h.rpc("tools/list", {})
         tools = {t["name"]: t for t in r.get("result", {}).get("tools", [])}
-        w_ok = tools.get("deposon_memory_write", {}).get("inputSchema", {}).get("required") == ["key", "text"]
-        r_ok = tools.get("deposon_memory_read", {}).get("inputSchema", {}).get("required") == ["prefix"]
+        w_ok = tools.get("deposon_habit_write", {}).get("inputSchema", {}).get("required") == ["key", "text"]
+        r_ok = tools.get("deposon_habit_read", {}).get("inputSchema", {}).get("required") == ["prefix"]
         t_ok = "deposon_thermo_audit" in tools and "deposon_thermo_settle" in tools
         check("2-tools/list", w_ok and r_ok and t_ok and len(tools) == 4,
               "4 工具·write{key,text}=%s·read{prefix}=%s·thermo_audit+thermo_settle=%s" % (w_ok, r_ok, t_ok))
 
         # ---------- 段三 · tools/call ----------
         for m in SEED:
-            out = h.call("deposon_memory_write", m)
+            out = h.call("deposon_habit_write", m)
             assert out.startswith("written:"), out
-        t1 = h.call("deposon_memory_read", {"prefix": "habit."})
+        t1 = h.call("deposon_habit_read", {"prefix": "habit."})
         n1 = sum(1 for m in SEED if m["key"] in t1 and m["text"] in t1)
         check("3-write/read", n1 == 3, "写入 3 → 回读 %d/3" % n1)
         dr4_ok = ("\n".join("%s: %s" % (m["key"], m["text"]) for m in SEED) == t1)
@@ -140,17 +140,17 @@ def main():
         h2.rpc("initialize", {"protocolVersion": "2024-11-05", "capabilities": {},
                               "clientInfo": {"name": "selftest-host", "version": "0.1"}})
         h2.rpc("notifications/initialized", {})
-        t2 = h2.call("deposon_memory_read", {"prefix": "habit."})
+        t2 = h2.call("deposon_habit_read", {"prefix": "habit."})
         n2 = sum(1 for m in SEED if m["key"] in t2 and m["text"] in t2)
         check("4-换模不丢(重启)", n2 == 3 and t2 == t1, "进程重启后回读 %d/3·渲染位逐符恒等" % n2)
         for m in EXTRA:
-            h2.call("deposon_memory_write", m)
-        t3 = h2.call("deposon_memory_read", {"prefix": "habit."})
+            h2.call("deposon_habit_write", m)
+        t3 = h2.call("deposon_habit_read", {"prefix": "habit."})
         all5 = SEED + EXTRA
         n3 = sum(1 for m in all5 if m["key"] in t3 and m["text"] in t3)
         check("4-续写回读", n3 == 5, "续写 2 → 回读 %d/5" % n3)
         # 前缀过滤边界：非命中前缀 0 条
-        t4 = h2.call("deposon_memory_read", {"prefix": "nomatch."})
+        t4 = h2.call("deposon_habit_read", {"prefix": "nomatch."})
         check("4-前缀过滤", t4 == "(0 条命中)", "非命中前缀回 '(0 条命中)'")
 
         # ---------- 段五 · 热力学（默认参数账本·沿段四账本续写） ----------
@@ -159,7 +159,7 @@ def main():
               and rep["D"] == 0 and rep["util_A"] == 0 and rep["live_rows"] == 5,
               "E⁰ %d = Φ %d + R %d + D %d + U %d · 散失前利用率 0" % (
                   rep["E0"], rep["phi"], rep["R"], rep["D"], rep["U"]))
-        res = h2.raw("deposon_memory_read", {"prefix": "habit."})
+        res = h2.raw("deposon_habit_read", {"prefix": "habit."})
         parts = [c["text"] for c in res["content"]]
         foot = parts[1] if len(parts) > 1 else ""
         f_ok = parts[0] == t3 and "账本自洽" in foot and "耗散通道利用率 0.00%" in foot \
@@ -167,8 +167,8 @@ def main():
         check("5-存在确认脚注", f_ok, "回执第 2 段＝热力学脚注（渲染段不受扰·字符集避让）：%s" % foot[:60])
         # 门预算：11 行在册·空前缀读 → 只透射 8 行·其余 3 行被拒散热
         for k in BULK:
-            h2.call("deposon_memory_write", {"key": k, "text": "bulk 行 " + k})
-        res = h2.raw("deposon_memory_read", {"prefix": ""})
+            h2.call("deposon_habit_write", {"key": k, "text": "bulk 行 " + k})
+        res = h2.raw("deposon_habit_read", {"prefix": ""})
         n_lines = len([x for x in res["content"][0]["text"].split("\n") if x])
         rep = audit_json(h2)
         cA = rep["params"]["c_A"]
@@ -179,10 +179,10 @@ def main():
                   conserved(rep), 100 * rep["selectivity"]))
         # 拒绝致死：同一批 3 行持续被拒至㶲尽 → 散失·留幻肢（Q/c_A 次·默认 100 次）
         for _ in range(200):
-            h2.call("deposon_memory_read", {"prefix": ""})
+            h2.call("deposon_habit_read", {"prefix": ""})
             if audit_json(h2)["deposited_by_cause"]["reject"] >= 3:
                 break
-        rb = h2.call("deposon_memory_read", {"prefix": "bulk."})
+        rb = h2.call("deposon_habit_read", {"prefix": "bulk."})
         rep = audit_json(h2)
         ph_lines = [x for x in rb.split("\n") if "⟨幻肢⟩" in x]
         dead_text = [k for k in BULK[:3] if ("bulk 行 " + k) in rb]
@@ -208,14 +208,14 @@ def main():
               and "单元终核：U=0" in st_txt,
               "U=%d · E⁰ %d = Φ %d + R %d + D %d · 利用率 %.0f%%（0 外部对账）" % (
                   rep["U"], rep["E0"], rep["phi"], rep["R"], rep["D"], 100 * rep["util_A"]))
-        rh = h2.call("deposon_memory_read", {"prefix": "habit."})
+        rh = h2.call("deposon_habit_read", {"prefix": "habit."})
         ph_n = len([x for x in rh.split("\n") if "⟨幻肢⟩" in x])
         leaked = [m["key"] for m in all5 if m["text"] in rh]
         check("5-幻肢(终核后)", ph_n == 3 and not leaked and "⟨幻肢⟩" in rh,
               "读 habit. → 幻肢 %d 条（可感）·原文泄漏 %d 条（不可复原·A4）" % (ph_n, len(leaked)))
         # 重写再植：同键重写 → 幻肢被遮蔽·新行在位
-        h2.call("deposon_memory_write", EXTRA[1])
-        rh = h2.call("deposon_memory_read", {"prefix": "habit."})
+        h2.call("deposon_habit_write", EXTRA[1])
+        rh = h2.call("deposon_habit_read", {"prefix": "habit."})
         rep = audit_json(h2)
         ok = (rh.split("\n")[0] == "habit.rest: %s" % EXTRA[1]["text"]
               and len([x for x in rh.split("\n") if "⟨幻肢⟩" in x]) == 3
@@ -226,9 +226,9 @@ def main():
         h3 = Host(small_ledger, SMALL)
         h3.rpc("initialize", {"protocolVersion": "2024-11-05", "capabilities": {},
                               "clientInfo": {"name": "selftest-host", "version": "0.1"}})
-        h3.call("deposon_memory_write", {"key": "p.a", "text": "甲"})
-        h3.call("deposon_memory_write", {"key": "p.b", "text": "乙"})
-        h3.call("deposon_memory_read", {"prefix": "p.a"})   # tick3：a 透射
+        h3.call("deposon_habit_write", {"key": "p.a", "text": "甲"})
+        h3.call("deposon_habit_write", {"key": "p.b", "text": "乙"})
+        h3.call("deposon_habit_read", {"prefix": "p.a"})   # tick3：a 透射
         for _ in range(3):
             h3.call("deposon_thermo_settle", {})             # tick4-6
         rep = audit_json(h3)
@@ -237,19 +237,19 @@ def main():
               and rep["U"] == 50 and conserved(rep),
               "a：衰减 50 存活 U=%d ｜ b：衰减 40＋视界 60 散失 → D=%d·守恒 %s" % (
                   rep["U"], rep["D"], conserved(rep)))
-        rp = h3.call("deposon_memory_read", {"prefix": "p."})
+        rp = h3.call("deposon_habit_read", {"prefix": "p."})
         rep = audit_json(h3)
         check("6-透射+幻肢回射", rp.split("\n")[0] == "p.a: 甲" and "p.b: ⟨幻肢⟩" in rp
               and "视界" in rp and rep["phi"] == 20 and rep["R"] == 5 and "乙" not in rp,
               "a 透射（Φ=%d）·b 幻肢回射（R=%d）·乙原文 0 回注" % (rep["phi"], rep["R"]))
-        h3.call("deposon_memory_write", {"key": "p.a", "text": "甲·改"})
-        rp = h3.call("deposon_memory_read", {"prefix": "p."})
+        h3.call("deposon_habit_write", {"key": "p.a", "text": "甲·改"})
+        rp = h3.call("deposon_habit_read", {"prefix": "p."})
         rep = audit_json(h3)
         check("6-覆盖散热", rep["deposited_by_cause"]["supersede"] == 1 and rep["D"] == 200
               and rp.split("\n")[0] == "p.a: 甲·改" and "甲: " not in rp,
               "同键重写 → 旧版散失 D=%d·新版在位·同键幻肢被遮蔽" % rep["D"])
         for k in ("q.c", "q.d", "q.e"):
-            h3.call("deposon_memory_write", {"key": k, "text": k})
+            h3.call("deposon_habit_write", {"key": k, "text": k})
         rep = audit_json(h3)
         check("6-容量淘汰", rep["deposited_by_cause"]["evict"] == 1 and rep["live_rows"] == 3
               and rep["cap"] == 3 and conserved(rep),
@@ -271,7 +271,7 @@ def main():
                   rep["E0"], rep["phi"], rep["R"], rep["D"], "✓" if rep["D_by"] == hand else "✗"))
         with open(small_ledger, "a", encoding="utf-8") as f:  # 伪事件：向已散失行记衰减
             f.write(json.dumps({"ev": "decay", "id": 1, "tick": rep["tick"] + 1, "d": 5}) + "\n")
-        res = h4.raw("deposon_memory_read", {"prefix": "p."})
+        res = h4.raw("deposon_habit_read", {"prefix": "p."})
         check("6-伪事件fail-loud", bool(res.get("isError")) and "账本不自洽" in res["content"][0]["text"],
               "账本被伪事件污染 → 调用即报「账本不自洽」（0 静默吞账）")
         h4.kill()
@@ -282,8 +282,8 @@ def main():
                                     "clientInfo": {"name": "selftest-host", "version": "0.1"}}
                      ).get("result", {}).get("instructions", "")
         leak = [m["text"] for m in SEED + EXTRA if m["text"] in ins] + [k for k in BULK if k in ins]
-        check("7-幻肢注入面", "幻肢" in ins and "活水记忆层" in ins and "自解帐本" in ins and not leak,
-              "initialize.instructions 携信念块（%d 字）·记忆数据回注 %d 条（催眠红线）" % (len(ins), len(leak)))
+        check("7-幻肢注入面", "幻肢" in ins and "活水习惯层" in ins and "自解帐本" in ins and not leak,
+              "initialize.instructions 携信念块（%d 字）·习惯数据回注 %d 条（催眠红线）" % (len(ins), len(leak)))
         h5.kill()
 
         # ---------- 段八 · I-3 era 握手 ＋ I-4 依赖探测（服务端半·preview.12） ----------
@@ -294,18 +294,18 @@ def main():
         check("8-era握手(on)", ini.get("era") == "executor" and len(dg) == 16
               and all(c in "0123456789abcdef" for c in dg),
               "执行器态自报 era=executor·配置 digest 16 hex（I-3·对表位）")
-        h6.call("deposon_memory_write", {"key": "era.probe", "text": "纪元探针"})
+        h6.call("deposon_habit_write", {"key": "era.probe", "text": "纪元探针"})
         h6.kill()
         h7 = Host(os.path.join(tmpd, "era_eoff_ledger.jsonl"), {"DEPOSON_EXECUTOR": "0"})
         ini0 = h7.rpc("initialize", {"protocolVersion": "2024-11-05", "capabilities": {}}).get("result", {})
-        h7.call("deposon_memory_write", {"key": "era.eoff", "text": "离面探针"})
-        t_e = h7.call("deposon_memory_read", {"prefix": "era."})
+        h7.call("deposon_habit_write", {"key": "era.eoff", "text": "离面探针"})
+        t_e = h7.call("deposon_habit_read", {"prefix": "era."})
         check("8-era握手(off)", ini0.get("era") == "preview.10" and "era.eoff" in t_e
               and "离面探针" in t_e and "executorConfigDigest" not in ini0,
               "E-off 自报 era=preview.10·无 digest·明文面 write/read 正常（I-4 E-off 全功能）")
         h7.kill()
         h8 = Host(os.path.join(tmpd, "era_ledger.jsonl"), {"DEPOSON_EXECUTOR": "0"})  # 跨代读
-        x_e = h8.raw("deposon_memory_read", {"prefix": "era."})  # E-off 读执行器账本 ⇒ fail-loud
+        x_e = h8.raw("deposon_habit_read", {"prefix": "era."})  # E-off 读执行器账本 ⇒ fail-loud
         x_e_txt = x_e.get("content", [{}])[0].get("text", "")
         check("8-跨代fail-loud", bool(x_e.get("isError")) and "账本不自洽" in x_e_txt,
               "E-off 读执行器账本 ⇒ fail-loud（时代分离是设计·R-4 era·0 静默混代）")

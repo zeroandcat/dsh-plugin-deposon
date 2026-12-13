@@ -3,11 +3,11 @@
 # ============================================================================
 # thermo_core.py — Deposon 热力学账本本体（幻肢代 · 行㶲四账 · 自解帐本）
 # ----------------------------------------------------------------------------
-# 定位：凝子场记忆容器的热力学注入层（harness proper · import 直调 · 0 传输依赖）
-#       记忆 harness 本体＝外置账本承载＋DR-4 渲染位＋生命周期原语（preview.4 起）
+# 定位：凝子场习惯容器的热力学注入层（harness proper · import 直调 · 0 传输依赖）
+#       习惯 harness 本体＝外置账本承载＋DR-4 渲染位＋生命周期原语（preview.4 起）
 #       ＋本件：耗散通道实装＋幻肢（空穴）回射＋自解结算（preview.10 起）。
 #
-# [诊断 · 改造前（preview.9 记忆面）]
+# [诊断 · 改造前（preview.9 习惯面）]
 #   write/read 两事件·追加式·读回全量（T=1.0）·无门无衰减 ⇒ 散失账 D≡0：
 #   耗散通道利用率按构造为 0；在场池 U 只增不减（死水）；D 只能由外部读数器
 #   （e2_dfunc_reader）在单元末确认——账本自己不会结算。
@@ -25,7 +25,7 @@
 #                  幻肢回射：询㶲 c_P → R（无对照能量反射回系统·可感不可复原）
 #   decay  衰减  → 结算时物化 λ·Δtick（U → D）
 #   deposit 散失 → 剩余 U 全额 → D（成因 reject/decay/evict/horizon/supersede/close）
-#                  行文抹除（以太界面抹除律·免费）·留幻肢（空穴＝妖的记忆·有界）
+#                  行文抹除（以太界面抹除律·免费）·留幻肢（空穴＝妖的习惯·有界）
 #   settle 结算  → 物化衰减＋视界（距上次透射 ≥ horizon 步即散失）
 #                  close=1 ⇒ 单元终核：全部在场 → D·U=0·E⁰=Φ+R+D
 #
@@ -52,7 +52,7 @@ DEFAULTS = {
     "lam": 1,            # 期衰减：结算时每在场行 λ·Δtick → D
     "cap": 256,          # 在场行容量（超限淘汰最冷行）
     "horizon": 200,      # 视界：距上次透射 ≥ horizon 步 → 结算时散失
-    "phantom_ttl": 1000, # 幻肢可感期：散失后 ≤ ttl 步内仍回射（妖的记忆有界）
+    "phantom_ttl": 1000, # 幻肢可感期：散失后 ≤ ttl 步内仍回射（妖的习惯有界）
 }
 
 
@@ -300,7 +300,7 @@ def replay(path, cfg):
 
 def phantom_line(ph, tau):
     """幻肢回射行（DR-4 形：『key: text』·0 原始账本/0 ts/0 原文）。"""
-    return "⟨幻肢⟩ 该记忆已散失·不可复原（曾 %d 字·成因 %s·%d 步前）" % (
+    return "⟨幻肢⟩ 该习惯已散失·不可复原（曾 %d 字·成因 %s·%d 步前）" % (
         ph.mass, CAUSE_ZH.get(ph.cause, ph.cause), tau - ph.t_dep)
 
 
@@ -342,15 +342,15 @@ def pct(x):
 def footer_text(st):
     """存在确认回执（热力学脚注）：字符集避让 [ ] { } 与引号（DR-4 渲染位断言沿）。"""
     rep = report(st)
-    return "— deposon 活水记忆 · 账本%s · Φ %d / R %d / D %d / U %d · 耗散通道利用率 %s · 在场 %d/%d · 幻肢 %d" % (
+    return "— deposon 活水习惯 · 账本%s · Φ %d / R %d / D %d / U %d · 耗散通道利用率 %s · 在场 %d/%d · 幻肢 %d" % (
         "自洽" if rep["verdict"] == "SELF-CONSISTENT" else "不自洽",
         rep["phi"], rep["R"], rep["D"], rep["U"], pct(rep["util_A"]),
         rep["live_rows"], rep["cap"], rep["phantoms_felt"])
 
 
 def brief_text(rep):
-    """幻肢感一行（dsh 提示面动态段·只含计数 0 记忆数据）。"""
-    return "deposon 活水记忆 · 在场 %d 条 · 幻肢 %d 条可感 · 已散失 %s（耗散通道利用率 D/E⁰行）· 账本%s" % (
+    """幻肢感一行（dsh 提示面动态段·只含计数 0 习惯数据）。"""
+    return "deposon 活水习惯 · 在场 %d 条 · 幻肢 %d 条可感 · 已散失 %s（耗散通道利用率 D/E⁰行）· 账本%s" % (
         rep["live_rows"], rep["phantoms_felt"], pct(rep["util_A"]),
         "自洽" if rep["verdict"] == "SELF-CONSISTENT" else "不自洽")
 

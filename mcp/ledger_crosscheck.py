@@ -83,7 +83,7 @@ def main():
         with open(ledger, "a", encoding="utf-8") as f:
             f.write(json.dumps({"key": "dr4.probe", "text": "surface",
                                 "ts": marker}, ensure_ascii=False) + "\n")
-        res = tool_call(core, "deposon_memory_read", {"prefix": "dr4."})
+        res = tool_call(core, "deposon_habit_read", {"prefix": "dr4."})
         blob = "\n".join(part["text"] for part in res.get("content", []))
         check("T5 DR-4 metadata (ts) absent from render surface",
               marker not in blob)

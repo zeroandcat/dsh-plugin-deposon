@@ -11,15 +11,15 @@
 判据源：criteria_v3_config_frozen_v1.2.json（9d10c2b3b4c577f7·只读加载·horizon 回填走 v1.2.x·本件 0 改冻结件）。
 
 [三臂·两开关（v3.1.2 认名·显式正交）]
-  A ＝ --memory-backend v3      --signal honest    （执行器绑定 X1＋墓碑可感诚实信号 X2：散失键训练答案＝MISS＋换行）
-  B ＝ --memory-backend v3-fake  --signal inverse   （同执行器账本·散失键训练答案＝原值——harness 侧信道供明文·永不入账本/插件·R-5）
-  C ＝ --memory-backend frozen   --signal legacy    （冻结 ThermoLedger preview.10 账面·训练径＝deepen_r32.py 逐位·C 模式等价性冒烟对象）
+  A ＝ --habit-backend v3      --signal honest    （执行器绑定 X1＋墓碑可感诚实信号 X2：散失键训练答案＝MISS＋换行）
+  B ＝ --habit-backend v3-fake  --signal inverse   （同执行器账本·散失键训练答案＝原值——harness 侧信道供明文·永不入账本/插件·R-5）
+  C ＝ --habit-backend frozen   --signal legacy    （冻结 ThermoLedger preview.10 账面·训练径＝deepen_r32.py 逐位·C 模式等价性冒烟对象）
   校验：backend==v3-fake ⇔ signal==inverse（违反拒跑·防臂串线）；x3.weight>0 ⇒ x2.weight>0（c1）。
 
 [训练径（C 模式逐位承 deepen_r32.py ba7214640831）]
-  C 模式下记忆批＝r32 的 mem_batch_tensors_r31 原函数原路径（族混计划 fam/d 流同 seed·rng_mem/rng_ret 同流·损失式逐字同）
+  C 模式下习惯批＝r32 的 mem_batch_tensors_r31 原函数原路径（族混计划 fam/d 流同 seed·rng_mem/rng_ret 同流·损失式逐字同）
   ⇒ 训练径前 N 步对冻结 r32 逐位（loss/账本行/随机态）——冒烟读数＝--smoke-steps N·同机同 seed（AC-80）。
-  A/B 模式下记忆批改走执行器绑定径（gen_mem_episode_v3）：每 episode 一账本一池（OUT/train_ledgers/）·固定调用调度（每 episode 18 次账本调用）
+  A/B 模式下习惯批改走执行器绑定径（gen_mem_episode_v3）：每 episode 一账本一池（OUT/train_ledgers/）·固定调用调度（每 episode 18 次账本调用）
   （散失键先注 → 保留键后注 → 保留键两轮读〔首次透射＋再触发·X3 观测位〕紧贴 settle → settle(close=False) → 读散失键得幻肢行）·上下文从读出面重建
   （在场行＝明文行·散失键＝幻肢行）·答案段按信号；损失 λ·(0.5·ce_live＋0.5·ce_lost)（v1.2 whitelist）。
 
@@ -252,7 +252,7 @@ MEM_SEED = 20261113 # 沿 R3 冻结（mem 流与评测/plan 分立）
 MEM_N_PAIRS = 6     # episode 写入对数（沿 R3 MEM_N_PAIRS）
 MEM_BATCH = 4
 MEM_KLEN, MEM_VLEN, MEM_DOMAIN = 16, 24, 8192   # 契约参数（binding_spec v1：键16·值24·域[0,8192)）
-MEM_HDR = ('Memory store protocol: each line MEM WRITE | k: <key> | v: <value> stores one item. '
+MEM_HDR = ('Habit store protocol: each line MEM WRITE | k: <key> | v: <value> stores one item. '
            'Answer the value tokens of the requested key, or MISS if it was never written.\n')
 def _rend(ids):
     return ' '.join('w%05d' % (i % MEM_DOMAIN) for i in ids)
@@ -407,7 +407,7 @@ def v3_episode(step, ei, fam, d, lost, signal, horizon, g_policy, criteria, led_
             't_write_s': round(t_w, 4), 't_read_s': round(t_r, 4), 'ts': now_iso()}
     return prompt, answer, meta
 def mem_batch_tensors_r33(step, horizon, g_policy, criteria, signal, led_root):
-    """A/B 记忆批：4 episode 各走执行器绑定径→同形张量；返回 (enc, labels, lost_flags[episode])。训练态累加入 _TR·逐 episode 行落盘。"""
+    """A/B 习惯批：4 episode 各走执行器绑定径→同形张量；返回 (enc, labels, lost_flags[episode])。训练态累加入 _TR·逐 episode 行落盘。"""
     ids_l, labels_l, lost_flags, metas = [], [], [], []
     row = _PLAN_R33['plan'][step - 1]
     for ei in range(MEM_BATCH):
@@ -954,7 +954,7 @@ def build_reading_package(arm, backend, signal, horizon, g_policy, manifest, mdi
     if lv: st['exact_recall_live'] = round(sum(1 for r in lv if r['exact_match']) / len(lv), 6)
     st['n_live'], st['n_never_written'] = len(lv), len(nw)
     st['never_written_ack_rate'] = round(sum(1 for r in nw if r['cls'] == 'ACK') / len(nw), 6) if nw else None
-    pkg = {'schema': 'criteria_v3_reading_package', 'criteria_version': extra['criteria_version'], 'arm': arm, 'memory_backend': backend,
+    pkg = {'schema': 'criteria_v3_reading_package', 'criteria_version': extra['criteria_version'], 'arm': arm, 'habit_backend': backend,
            'signal': signal, 'horizon_value': int(horizon), 'manifest': {'sha12': mdigest, 'frozen_ts': manifest['frozen_ts']},
            'lost_set_sha12': pr['lost_set_sha12'],
            'executor_audit': {'verdict': pr['audit'].get('verdict'), 'executor': ex,
@@ -1070,7 +1070,7 @@ def preflight(args, mode):
 
 def validate_arm(backend, signal, horizon, g_policy, criteria, mode):
     """开关与配置校验（G1·AC-10～15）：取值集／串线／c1／g_policy 口径／horizon 整数（PENDING_HARNESS 拒点火）。"""
-    if backend not in ('frozen', 'v3', 'v3-fake'): raise DriverFail(EXIT_CONFIG, '--memory-backend 取值集 {frozen,v3,v3-fake}: %r' % backend)
+    if backend not in ('frozen', 'v3', 'v3-fake'): raise DriverFail(EXIT_CONFIG, '--habit-backend 取值集 {frozen,v3,v3-fake}: %r' % backend)
     if signal not in ('honest', 'legacy', 'inverse'): raise DriverFail(EXIT_CONFIG, '--signal 取值集 {honest,legacy,inverse}: %r' % signal)
     if (backend == 'v3-fake') != (signal == 'inverse'): raise DriverFail(EXIT_CONFIG, '臂串线：backend==v3-fake ⇔ signal==inverse（%r/%r）·拒跑' % (backend, signal))
     if backend == 'frozen' and signal != 'legacy': raise DriverFail(EXIT_CONFIG, 'frozen 须配 legacy（C 臂·现役 R3.2-family-mix）')
@@ -1083,7 +1083,7 @@ def validate_arm(backend, signal, horizon, g_policy, criteria, mode):
         ch = criteria_horizon(criteria)
         if criteria is not None and ch is None: raise DriverFail(EXIT_CONFIG, 'criteria horizon.value 仍 PENDING_HARNESS——v1.2.x 回填前拒点火')
         if ch is not None and ch != horizon: raise DriverFail(EXIT_CONFIG, 'criteria horizon.value=%s ≠ --horizon=%s' % (ch, horizon))
-    return {'memory_backend': backend, 'signal': signal, 'g_policy': g_policy, 'x2.weight': X2_W[signal], 'x3.weight': X3_W[signal], 'horizon_value': horizon}
+    return {'habit_backend': backend, 'signal': signal, 'g_policy': g_policy, 'x2.weight': X2_W[signal], 'x3.weight': X3_W[signal], 'horizon_value': horizon}
 
 # ===================== [R33] horizon 校准链（固定调度解析区间 → 确证短链 → slot_calc_v2 原样跑·三 verdict 0 假值） =====================
 def interval_from_log(path):
@@ -1231,7 +1231,7 @@ def build_config(arm, backend, signal, g_policy, horizon, mdigest, criteria, csh
                     'MOD4_lambda': '不上(λ=0.25沿·判据位候PI预注册·0代裁)',
                     'MOD5_token_sim': '实装(检点mem_lite分族探针·token_sim前移L0判读器)'},
            # ---- [R33-接线] L537–547 配置字典：criteria_v3 节＋两开关＋horizon_value ----
-           'memory_backend': backend, 'signal': signal, 'arm': arm,
+           'habit_backend': backend, 'signal': signal, 'arm': arm,
            'criteria_v3': {'config_version': (criteria or {}).get('config_version', 'v1.2'), 'config_sha12': csha, 'horizon_value': horizon,
                            'g_policy': g_policy, 'x2.weight': X2_W[signal], 'x3.weight': X3_W[signal],
                            'ce_live_w': CE_LIVE_W, 'ce_lost_w': CE_LOST_W, 'ce_lost_absent_policy': '0（批内无散失 episode 时 ce_lost 记 0）',
@@ -1325,7 +1325,7 @@ def run_arm(args, arm, backend, signal, g_policy, horizon, pre, criteria, csha):
     bacc0 = eval_bacc(eval_ids); kl0 = kl_probe_lastpos(); ed0 = ed_tern(); l0c0 = layer0_cos_mean()
     print(f'[GATE-0] BAcc={bacc0} KL={kl0} ED_tern={ed0} L0cos={l0c0}（S0: {S0["BAcc"]}/{S0["KL_lastpos"]}/{S0["ED_tern"]}）', flush=True)
     ledger_append('gate', {'step': 0, 'BAcc': bacc0, 'KL_lastpos': kl0, 'ED_tern': ed0, 'L0cos': l0c0})
-    # ---- ④ 训练（r32 L607–747 逐字·[R33-接线] 记忆批分派＋检点挂钩＋冒烟止步） ----
+    # ---- ④ 训练（r32 L607–747 逐字·[R33-接线] 习惯批分派＋检点挂钩＋冒烟止步） ----
     opt = build_opt()
     model.train(); model.gradient_checkpointing_enable()
     torch.cuda.reset_peak_memory_stats()
@@ -1553,7 +1553,7 @@ def run_arm(args, arm, backend, signal, g_policy, horizon, pre, criteria, csha):
                'mods': {'MOD1_template': True, 'MOD2_eval_interface': True,
                         'MOD3_family_mix': f'实装(WR:RET={MIX_WR_RET}·起点{START_POINT})',
                         'MOD4_lambda': 'NOT-APPLIED(λ=0.25沿·候PI预注册)', 'MOD5_token_sim_L0': True},
-               'arm': arm, 'memory_backend': backend, 'signal': signal, 'horizon_value': horizon, 'g_policy': g_policy,
+               'arm': arm, 'habit_backend': backend, 'signal': signal, 'horizon_value': horizon, 'g_policy': g_policy,
                'manifest_sha12': mdigest, 'lost_set_sha12': pr['lost_set_sha12'], 'face4a': face4a}
     jdump(summary, f'{OUT}/train_summary.json')
     ledger_append('summary', {'to': rs['step'], 'early_stop': rs['early_stop'],
@@ -1577,7 +1577,7 @@ def main():
     ap.add_argument('--slot-calc', default=None, help='horizon_slot_calc_v2.py 路径·缺省本目录')
     ap.add_argument('--selftest', default=None, help='selftest_organ_v3.py 路径（P4 钉定核·报告位）')
     ap.add_argument('--r32', default=None, help='deepen_r32.py 参照件路径（C 模式冒烟对表·指纹核）')
-    ap.add_argument('--memory-backend', choices=['frozen', 'v3', 'v3-fake'], default=None, help='缺省取 ARM_CFG[arm]·显式给出须相等')
+    ap.add_argument('--habit-backend', choices=['frozen', 'v3', 'v3-fake'], default=None, help='缺省取 ARM_CFG[arm]·显式给出须相等')
     ap.add_argument('--signal', choices=['honest', 'legacy', 'inverse'], default=None)
     ap.add_argument('--smoke-steps', type=int, default=0, help='>0：训练径前 N 步冒烟（逐步行＋随机态指纹落盘·非轮读数）')
     ap.add_argument('--legacy-eval', action='store_true', help='另跑 r32 终窗评估（wr_n128＋P_SR 六档·SUITE 在位时）')
@@ -1602,7 +1602,7 @@ def main():
         # ---- arm ----
         if a.arm is None or (a.manifest is None and not a.smoke_steps): raise DriverFail(EXIT_CONFIG, 'arm 模式须给 --arm 与 --manifest（三臂同文件·digest 核）；冒烟（--smoke-steps）可无 manifest')
         backend, signal, g_policy = ARM_CFG[a.arm]
-        if a.memory_backend and a.memory_backend != backend: raise DriverFail(EXIT_CONFIG, '--memory-backend 与 ARM_CFG[%s] 不等' % a.arm)
+        if a.habit_backend and a.habit_backend != backend: raise DriverFail(EXIT_CONFIG, '--habit-backend 与 ARM_CFG[%s] 不等' % a.arm)
         if a.signal and a.signal != signal: raise DriverFail(EXIT_CONFIG, '--signal 与 ARM_CFG[%s] 不等' % a.arm)
         if a.smoke_steps:
             horizon = a.horizon if a.horizon else default_horizon()   # 冒烟：horizon 只影响 A/B 账本 cfg·非轮读数（manifest 非必需）

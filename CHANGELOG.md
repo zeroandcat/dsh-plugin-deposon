@@ -45,6 +45,31 @@ ledger (0 fabrication; anchors computed before writing).
 - Local commit only on the seat branch `alice/phantom-dualbind-20261212`;
   `main` untouched; **0 push 0 npm publish** (commit action / publish are
   the PI residual domain, A.4 — await the PI one-line order).
+- **Global word-face rename memory→habit (2026-12-13 increment, same
+  candidate version — 0 bump, 0 publish)** per PI 2026-12-13 10:39:06 frame
+  「全线升级，涉memory者均改名habit，含插件仓、插件包、计划书、readme、handoff等」:
+  tool surface `deposon_memory_write/read` → `deposon_habit_write/read`
+  (server TOOL_* constants, plugin THERMO_TOOLS mirror + usage, CI workflow
+  inline calls, all self-tests/crosschecks/demos/live-round callers, all
+  README/README.zh/mcp README/docs/HANDOFF/BENCHMARK/cordis.patch.yml
+  mentions); CLI/schema key `--memory-backend`/`memory_backend` →
+  `--habit-backend`/`habit_backend` in `harness/deepen_r33.py` +
+  `harness/selftest_p3_driver.py` (in-repo emit/read loop stays closed);
+  prompt protocol word-face `Memory store protocol` → `Habit store
+  protocol`; Chinese business word-face 记忆→习惯 across mcp/plugin/harness/
+  tests/docs (incl. user-visible phantom-limb lines 该记忆已散失→该习惯已散失,
+  活水记忆→活水习惯, belief-block zh/en text and their self-test assertions
+  kept in lockstep). **Exempt, reported for PI ruling (word-face boundary):
+  `torch.OutOfMemoryError` / `torch.cuda.reset_peak_memory_stats()` /
+  `torch.cuda.max_memory_allocated()` (third-party API, renaming breaks
+  code); historical CHANGELOG entries above this line left verbatim
+  (append-only); `mem`-abbreviated identifiers (MEM_HDR, MEM_BATCH,
+  rng_mem, mem_batch_*) carry no full word `memory` — expansion candidate;
+  out-of-repo reading packages already produced under the old
+  `memory_backend` key are historical evidence (untouched) — cross-repo
+  key-mapping note for the validator face.** Version stays
+  `0.1.0-preview.16` candidate; local commit only on the seat branch;
+  0 push 0 npm publish 0 tag (PI residual domain, A.4).
 
 ## 0.1.0-preview.15 (2026-12-08)
 

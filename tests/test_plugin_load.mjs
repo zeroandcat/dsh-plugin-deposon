@@ -104,8 +104,8 @@ check(
 
 // --- thermo face (preview.10) ----------------------------------------------
 const THERMO_NAMES = [
-  'deposon_memory_write',
-  'deposon_memory_read',
+  'deposon_habit_write',
+  'deposon_habit_read',
   'deposon_thermo_audit',
   'deposon_thermo_settle',
 ]
@@ -133,7 +133,7 @@ check(
   handle.thermo.ledger === ledger && handle.thermo.lang === 'zh',
 )
 
-// belief block: injected as a system-prompt section, single text source, 0 memory data
+// belief block: injected as a system-prompt section, single text source, 0 habit data
 const zhText = readFileSync(path.join(ROOT, 'mcp', 'phantom_limb.zh.txt'), 'utf8')
 const beliefSection = sections.find((s) => s.name === 'deposon:phantom-belief')
 check(
@@ -145,9 +145,9 @@ check(
     typeof beliefSection.order === 'number',
 )
 check(
-  'belief block states the organ, the phantom limb and the self-settling ledger (0 memory data)',
+  'belief block states the organ, the phantom limb and the self-settling ledger (0 habit data)',
   !!beliefSection &&
-    beliefSection.text.includes('活水记忆层') &&
+    beliefSection.text.includes('活水习惯层') &&
     beliefSection.text.includes('⟨幻肢⟩') &&
     beliefSection.text.includes('自解帐本') &&
     beliefSection.text.includes('deposon_thermo_audit') &&
@@ -180,14 +180,14 @@ check(
 )
 
 // real ledger round trip through the plugin's tool bodies
-const w1 = await text('deposon_memory_write', { key: 'user.drink', text: '咖啡·不加糖' })
-const w2 = await text('deposon_memory_write', { key: 'habit.rest', text: '23 点前睡' })
-const w3 = await text('deposon_memory_write', { key: 'project.alpha', text: '周四周审' })
+const w1 = await text('deposon_habit_write', { key: 'user.drink', text: '咖啡·不加糖' })
+const w2 = await text('deposon_habit_write', { key: 'habit.rest', text: '23 点前睡' })
+const w3 = await text('deposon_habit_write', { key: 'project.alpha', text: '周四周审' })
 check(
   'write x3 lands (append-only ledger, receipts carry the thermodynamic footer)',
-  [w1, w2, w3].every((t) => t.includes('耗散通道利用率')) && (await text('deposon_memory_read', { prefix: 'user.' })).includes('user.drink: 咖啡·不加糖'),
+  [w1, w2, w3].every((t) => t.includes('耗散通道利用率')) && (await text('deposon_habit_read', { prefix: 'user.' })).includes('user.drink: 咖啡·不加糖'),
 )
-const all = await text('deposon_memory_read', { prefix: '' })
+const all = await text('deposon_habit_read', { prefix: '' })
 check('read all renders exactly the 3 live rows (key: text lines)', ['user.drink:', 'habit.rest:', 'project.alpha:'].every((k) => all.split('\n').some((l) => l.startsWith(k))))
 const auditJson = JSON.parse(await text('deposon_thermo_audit', { format: 'json' }))
 check(
@@ -211,17 +211,17 @@ check(
     after.E0 === after.phi + after.R + after.D && after.verdict === 'SELF-CONSISTENT' &&
     after.D_by.close > 0,
 )
-const phantom = await text('deposon_memory_read', { prefix: 'user.' })
+const phantom = await text('deposon_habit_read', { prefix: 'user.' })
 check(
-  'phantom limb: dissipated memory is reflected as ⟨幻肢⟩ (felt, 0 source text replayed)',
+  'phantom limb: dissipated habit is reflected as ⟨幻肢⟩ (felt, 0 source text replayed)',
   // preview.12: era-compatible phantom wording (executor K-out tombstone line says
   // '曾有 1 条散失', preview.10 ledger line says '已散失' — assert the shared invariants:
   // felt, dissipation disclosed, irreversible, zero source text replayed).
   // (pre-existing breakage at HEAD under the executor-era default; fixed here.)
   phantom.includes('⟨幻肢⟩') && phantom.includes('散失') && phantom.includes('不可复原') && !phantom.includes('咖啡'),
 )
-const replant = await text('deposon_memory_write', { key: 'user.drink', text: '茶·热' })
-const reread = await text('deposon_memory_read', { prefix: 'user.' })
+const replant = await text('deposon_habit_write', { key: 'user.drink', text: '茶·热' })
+const reread = await text('deposon_habit_read', { prefix: 'user.' })
 check(
   're-plant after dissipation: new row live, same-key phantom shadowed',
   replant.includes('user.drink') && reread.includes('user.drink: 茶·热') && !reread.includes('咖啡'),

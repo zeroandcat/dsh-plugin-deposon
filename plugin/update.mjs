@@ -154,7 +154,7 @@ const CODE_FACE = ['package.json', 'cordis.patch.yml', 'plugin', 'mcp', 'gates',
 
 // Data face (preview.12 hard rule): the default ledger lives INSIDE a code directory
 // (mcp/ledger.jsonl) and pools sit next to their ledgers — a directory-level code
-// copy must therefore stash/restore these or an upgrade would destroy live memory.
+// copy must therefore stash/restore these or an upgrade would destroy live habit.
 const DATA_PATTERNS = [/^ledger\.jsonl$/, /\.pool$/]
 function stashData(dir, out) {
   if (!existsSync(dir)) return out

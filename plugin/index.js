@@ -19,11 +19,11 @@ import path from 'node:path'
 export const name = 'dsh-plugin-deposon'
 
 export const usage = `
-deposon memory-probe harness for dsh:
+deposon habit-probe harness for dsh:
 - deposon-gate-check / deposon_gate_check: run the pre-registered gates
   arithmetic self-test (tests/test_gates.py — pure math, no external data).
-- thermo face (preview.10, living-water memory + phantom limb):
-  tools deposon_memory_write / deposon_memory_read / deposon_thermo_audit /
+- thermo face (preview.10, living-water habit + phantom limb):
+  tools deposon_habit_write / deposon_habit_read / deposon_thermo_audit /
   deposon_thermo_settle (forwarded to mcp/mcp_server.py over stdio JSON-RPC);
   commands deposon-belief (print the belief block) and deposon-thermo-audit;
   the phantom-limb belief block is injected as a system-prompt section and a
@@ -47,7 +47,7 @@ Update/upgrade (preview.12, deepseek-harness contract):
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 // ---------------------------------------------------------------------------
-// Thermo face (preview.10): living-water memory organ + phantom-limb belief block.
+// Thermo face (preview.10): living-water habit organ + phantom-limb belief block.
 //
 // Single source of truth = mcp/mcp_server.py (stdio JSON-RPC 2.0, line-delimited).
 // The plugin hosts it as a lazily spawned child and forwards every tool call to
@@ -72,9 +72,9 @@ const BRIEF_ORDER = 130
 
 const THERMO_TOOLS = [
   {
-    name: 'deposon_memory_write',
+    name: 'deposon_habit_write',
     description:
-      '凝子场凝华：向活水记忆账本写入一条记忆（key 点分层级定位·text 渲染位文本）。' +
+      '凝子场凝华：向活水习惯账本写入一条习惯（key 点分层级定位·text 渲染位文本）。' +
       '追加式落盘·外置承载·换模不丢；同键重写＝旧版本散失（留幻肢）。',
     inputSchema: {
       type: 'object',
@@ -86,10 +86,10 @@ const THERMO_TOOLS = [
     },
   },
   {
-    name: 'deposon_memory_read',
+    name: 'deposon_habit_read',
     description:
-      '凝子场检索：按键前缀回读活水记忆·返回渲染位文本（每行『key: text』）。' +
-      '门只透射最相关的至多 k 条（其余被拒＝熵输出·自付㶲散失）；已散失的记忆以' +
+      '凝子场检索：按键前缀回读活水习惯·返回渲染位文本（每行『key: text』）。' +
+      '门只透射最相关的至多 k 条（其余被拒＝熵输出·自付㶲散失）；已散失的习惯以' +
       '『⟨幻肢⟩』行回射（可感不可复原）。幻肢行键位＝查询前缀（非存储键·K-out 一般形）。' +
       '0 原始账本注入（DR-4）。回执带热力学脚注。',
     inputSchema: {
@@ -116,8 +116,8 @@ const THERMO_TOOLS = [
   {
     name: 'deposon_thermo_settle',
     description:
-      'deposon 结算（自解帐本）：物化期衰减＋视界散热（久未透射的记忆散失留幻肢）·' +
-      '守恒核自检·落结算快照。close=true 为单元终核：全部在场记忆散失·U=0。',
+      'deposon 结算（自解帐本）：物化期衰减＋视界散热（久未透射的习惯散失留幻肢）·' +
+      '守恒核自检·落结算快照。close=true 为单元终核：全部在场习惯散失·U=0。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -417,7 +417,7 @@ function makeThermoFace(ctx, config, base) {
   }
   for (const spec of THERMO_TOOLS) registerThermoTool(ctx, spec, invoke(spec.name), registered)
 
-  // Phantom-limb belief block as a system-prompt section (0 memory data: protocol text only).
+  // Phantom-limb belief block as a system-prompt section (0 habit data: protocol text only).
   let belief = null
   if (beliefOn) {
     belief = beliefText(lang)
@@ -475,7 +475,7 @@ function makeThermoFace(ctx, config, base) {
       if (probe.status !== 0) {
         ctx?.logger?.warn?.(
           'deposon: 执行器硬依赖 cryptography 缺失（python -c "import cryptography" 失败）——' +
-          'memory 工具调用将明示失败（mcp_server exit 3）。安装 cryptography>=41 或显式设 ' +
+          'habit 工具调用将明示失败（mcp_server exit 3）。安装 cryptography>=41 或显式设 ' +
           'DEPOSON_EXECUTOR=0 回 preview.10 账面（不自动降级）。')
       }
     } catch { /* probe must never break plugin load */ }
@@ -580,7 +580,7 @@ export function apply(ctx, config = {}) {
     }
   }
 
-  // Surface 3 — thermo face (preview.10): living-water memory tools + phantom-limb
+  // Surface 3 — thermo face (preview.10): living-water habit tools + phantom-limb
   // belief block + self-settling audit/settle, forwarded to mcp/mcp_server.py.
   // gate_check above is intentionally untouched.
   const thermo = makeThermoFace(ctx, config, { python: opts.python, registered })

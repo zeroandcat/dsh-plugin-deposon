@@ -1,7 +1,7 @@
 # Launcher family
 
 This directory hosts the launch-family entry points and the in-repo
-core formalization of the memory harness:
+core formalization of the habit harness:
 
 | file | generation | notes |
 |---|---|---|

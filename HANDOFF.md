@@ -27,7 +27,7 @@ aligned baseline table lives in the "Status" section of `README.md`.
   submission routes carried to PI).
 - **rag six-slot remainder window (v536, alice-seat).** `rag_current.json`
   example-number 91 (pointer `21dde9fabe6685c9`); experiment-corpus index
-  re-anchored 103→118 files; memory-tree v2 candidate
+  re-anchored 103→118 files; habit-tree v2 candidate
   `4c62f246ae1924fa` pending the swap window; c6-eng merge-lineage rag-face
   consistency checked (0 broken reference; npm face unchanged, C-5 gate).
 - **S234 remainder + audit_ledgers deletion window (v537, bob-seat).** S-2/
@@ -59,7 +59,7 @@ aligned baseline table lives in the "Status" section of `README.md`.
    unrelated histories, three root-file conflicts, editorial decision
    pending (unchanged).
 5. **Pipeline current sequence** (controller register, 2026-12-08 04:5x):
-   7 tasks — E-7 done → memory-tree v2 swap → gpt-half question window →
+   7 tasks — E-7 done → habit-tree v2 swap → gpt-half question window →
    SXC2 (due 12-31) → AB1 (blocked on host-1) → scaffold (blocked) → FTFB
    (tail, baseline-gated). Three sentinels up (patrol next 09:33 / theme
    09:03 / V2 flag hourly). Judgment / ratification / public-face / power /

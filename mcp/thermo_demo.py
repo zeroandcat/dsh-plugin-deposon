@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # ============================================================================
-# thermo_demo.py — 改造前后对照：preview.9 记忆面 vs 幻肢代热力学账本
+# thermo_demo.py — 改造前后对照：preview.9 习惯面 vs 幻肢代热力学账本
 # ----------------------------------------------------------------------------
 # 问：耗散通道利用率低到什么程度？改造后到什么程度？代价是什么？
 # 法：同一操作迹（定种子·0 随机漂移）分别驱动
@@ -23,7 +23,7 @@ if HERE not in sys.path:
 
 import thermo_core as tc  # noqa: E402
 
-BASELINE_REV = "4ee12b6"  # preview.9（热力学注入前最后一版记忆面）
+BASELINE_REV = "4ee12b6"  # preview.9（热力学注入前最后一版习惯面）
 
 
 # ---------------------------------------------------------------- 操作迹 ----
@@ -128,12 +128,12 @@ def run_legacy(ops, use_git):
             if op[0] == "write":
                 sim.write(op[1], op[2])
                 if mcp:
-                    assert mcp.call("deposon_memory_write", {"key": op[1], "text": op[2]}) == "written: %s" % op[1]
+                    assert mcp.call("deposon_habit_write", {"key": op[1], "text": op[2]}) == "written: %s" % op[1]
             else:
                 hits = sim.read(op[1])
                 kind = "specific" if op[3] else ("broad" if op[1] else "global")
                 if mcp:  # 原码与模拟器逐读交叉核对（渲染行数恒等）
-                    t = mcp.call("deposon_memory_read", {"prefix": op[1]})
+                    t = mcp.call("deposon_habit_read", {"prefix": op[1]})
                     n = 0 if t == "(0 条命中)" else len(t.split("\n"))
                     assert n == len(hits), (n, len(hits), op[1])
                 stats["reads"] += 1

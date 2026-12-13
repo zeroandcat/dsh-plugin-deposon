@@ -44,8 +44,8 @@ from phantom_limb import phantom_limb_prompt
 SERVER_NAME = "condensate-field-mcp"
 SERVER_VERSION = "2.0.0"
 PROTOCOL_VERSION = "2024-11-05"
-TOOL_WRITE = "deposon_memory_write"
-TOOL_READ  = "deposon_memory_read"
+TOOL_WRITE = "deposon_habit_write"
+TOOL_READ  = "deposon_habit_read"
 TOOL_AUDIT = "deposon_thermo_audit"
 TOOL_SETTLE = "deposon_thermo_settle"
 
@@ -90,7 +90,7 @@ FOOTER = os.environ.get("DEPOSON_THERMO_FOOTER", "1") not in ("0", "false", "no"
 TOOLS_SPEC = [
     {
         "name": TOOL_WRITE,
-        "description": "凝子场凝华：向活水记忆账本写入一条记忆（key 点分层级定位·text 渲染位文本）。"
+        "description": "凝子场凝华：向活水习惯账本写入一条习惯（key 点分层级定位·text 渲染位文本）。"
                        "追加式落盘·外置承载·换模不丢；同键重写＝旧版本散失（留幻肢）。",
         "inputSchema": {
             "type": "object",
@@ -103,8 +103,8 @@ TOOLS_SPEC = [
     },
     {
         "name": TOOL_READ,
-        "description": "凝子场检索：按键前缀回读活水记忆·返回渲染位文本（每行『key: text』）。"
-                       "门只透射最相关的至多 k 条（其余被拒＝熵输出·自付㶲散失）；已散失的记忆以"
+        "description": "凝子场检索：按键前缀回读活水习惯·返回渲染位文本（每行『key: text』）。"
+                       "门只透射最相关的至多 k 条（其余被拒＝熵输出·自付㶲散失）；已散失的习惯以"
                        "『⟨幻肢⟩』行回射（可感不可复原）。幻肢行键位＝查询前缀（非存储键·K-out 一般形）。"
                        "0 原始账本注入（DR-4）。回执带热力学脚注。",
         "inputSchema": {
@@ -129,8 +129,8 @@ TOOLS_SPEC = [
     },
     {
         "name": TOOL_SETTLE,
-        "description": "deposon 结算（自解帐本）：物化期衰减＋视界散热（久未透射的记忆散失留幻肢）·"
-                       "守恒核自检·落结算快照。close=true 为单元终核：全部在场记忆散失·U=0。",
+        "description": "deposon 结算（自解帐本）：物化期衰减＋视界散热（久未透射的习惯散失留幻肢）·"
+                       "守恒核自检·落结算快照。close=true 为单元终核：全部在场习惯散失·U=0。",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -140,8 +140,8 @@ TOOLS_SPEC = [
     },
 ]
 
-# ---------- 凝子场 harness 本体层（记忆生命周期原语·可独立于 MCP 接口层运行） ----------
-# 本体层先行·接口随形（memory harness proper, not just agent-facing tools）：
+# ---------- 凝子场 harness 本体层（习惯生命周期原语·可独立于 MCP 接口层运行） ----------
+# 本体层先行·接口随形（habit harness proper, not just agent-facing tools）：
 # 热力学代本体＝thermo_core.ThermoLedger（行㶲四账·门·幻肢·自解结算）；
 # 下列 write_entry/read_entries 保持 preview.4 起的原语签名（import 直调·0 传输依赖）。
 def write_entry(key, text):
@@ -169,9 +169,9 @@ def _footer():
     try:
         return tc.footer_text(LEDGER.state())
     except tc.LedgerInconsistent as e:
-        return "— deposon 活水记忆 · 账本不自洽（%s）" % e
+        return "— deposon 活水习惯 · 账本不自洽（%s）" % e
     except ix.ExecutorBreach as e:  # D16：执行器崩窗——脚注如实降级·不假装自洽
-        return "— deposon 活水记忆 · 执行器崩窗（%s）" % e
+        return "— deposon 活水习惯 · 执行器崩窗（%s）" % e
 
 def handle(req):
     method = req.get("method")
@@ -207,7 +207,7 @@ def handle(req):
                     return tool_result(rid, err, True)
                 body = "written: %s" % written
                 if EXECUTOR_ON:
-                    body += "\n· 执行器已凝华（密文落盘·钥在场）"  # v3 D1：回执加一行（0 记忆数据）
+                    body += "\n· 执行器已凝华（密文落盘·钥在场）"  # v3 D1：回执加一行（0 习惯数据）
                 return tool_result(rid, body, footer=_footer())
             if name == TOOL_READ:
                 hits, err = read_entries(args.get("prefix", ""), args.get("k"))

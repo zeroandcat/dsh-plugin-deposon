@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # thermo_demo --check runs the preview.9 memory face from git history (4ee12b6)
+          # thermo_demo --check runs the preview.9 habit face from git history (4ee12b6)
           # as the before-reading; shallow clones would silently fall back to the simulator.
           fetch-depth: 0
       - uses: actions/setup-python@v5
@@ -38,7 +38,7 @@ jobs:
         run: python gates/descrev_calibration.py
       - name: Readings-package completeness validator self-test (preview.9 interface G, zero network)
         run: python gates/readout_completeness.py
-      - name: Memory harness MCP self-test (stdio, zero network; E-off arm — the frozen self-test asserts preview.10 phantom-key semantics)
+      - name: Habit harness MCP self-test (stdio, zero network; E-off arm — the frozen self-test asserts preview.10 phantom-key semantics)
         run: DEPOSON_EXECUTOR=0 python mcp/selftest_mcp.py
       - name: Organ v3.1 executor self-test (82 checks; AES-GCM keystore, tombstone chain, probe; zero network; E-off env only pins the frozen selftest_mcp child D10 — organ checks construct the executor directly)
         run: DEPOSON_EXECUTOR=0 python mcp/selftest_organ_v3.py
@@ -63,13 +63,13 @@ jobs:
               r = rpc({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":name,"arguments":args}})["result"]
               assert not r.get("isError"), r["content"][0]["text"]
               return r["content"][0]["text"]
-          w = call("deposon_memory_write", {"key":"p.a","text":"alpha-secret"})
+          w = call("deposon_habit_write", {"key":"p.a","text":"alpha-secret"})
           assert w.startswith("written:") and "执行器已凝华" in w, w
-          call("deposon_memory_write", {"key":"p.b","text":"beta-secret"})
-          call("deposon_memory_read", {"prefix":"p.a"})
+          call("deposon_habit_write", {"key":"p.b","text":"beta-secret"})
+          call("deposon_habit_read", {"prefix":"p.a"})
           for _ in range(3):
-              call("deposon_thermo_settle", {}); call("deposon_memory_read", {"prefix":"p.a"})  # settle + keep p.a transmitted (p.b ages -> horizon dissipation)
-          rp = call("deposon_memory_read", {"prefix":"p."})
+              call("deposon_thermo_settle", {}); call("deposon_habit_read", {"prefix":"p.a"})  # settle + keep p.a transmitted (p.b ages -> horizon dissipation)
+          rp = call("deposon_habit_read", {"prefix":"p."})
           lines = rp.split("\n")
           assert lines[0] == "p.a: alpha-secret", rp
           ph = [l for l in lines if "⟨幻肢⟩" in l]
