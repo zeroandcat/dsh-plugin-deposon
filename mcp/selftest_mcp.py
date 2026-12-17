@@ -239,9 +239,16 @@ def main():
                   rep["U"], rep["D"], conserved(rep)))
         rp = h3.call("deposon_habit_read", {"prefix": "p."})
         rep = audit_json(h3)
-        check("6-透射+幻肢回射", rp.split("\n")[0] == "p.a: 甲" and "p.b: ⟨幻肢⟩" in rp
+        # 幻肢行键位两形（kimi round7 双审·K-out 一般形 vs 记录键形）：
+        #   前沿代（executor·默认）K-out＝键位渲染查询前缀（存储键不出服务端·Lean render_q_indep_of_stored_key）
+        #   冻结面（preview.10）＝键位渲染记录键（K-in 特例同形·须精确地址读）
+        # 断言语义核（b 散失回射·成因视界·0 原文回注·Φ/R 记账）两形下均成立——两读并取
+        ph_kout = "p.: ⟨幻肢⟩" in rp
+        ph_kin = "p.b: ⟨幻肢⟩" in rp
+        check("6-透射+幻肢回射", rp.split("\n")[0] == "p.a: 甲" and (ph_kout or ph_kin)
               and "视界" in rp and rep["phi"] == 20 and rep["R"] == 5 and "乙" not in rp,
-              "a 透射（Φ=%d）·b 幻肢回射（R=%d）·乙原文 0 回注" % (rep["phi"], rep["R"]))
+              "a 透射（Φ=%d）·b 幻肢回射（R=%d·%s 形）·乙原文 0 回注" % (
+                  rep["phi"], rep["R"], "K-out" if ph_kout else "K-in"))
         h3.call("deposon_habit_write", {"key": "p.a", "text": "甲·改"})
         rp = h3.call("deposon_habit_read", {"prefix": "p."})
         rep = audit_json(h3)

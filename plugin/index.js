@@ -7,11 +7,44 @@
 // (pure arithmetic, no external data, no network) as an agent-callable surface.
 //
 // Preview-era note: dsh is in developer preview with announced breaking
-// changes. Tool-registration APIs are probed defensively across known shapes;
-// the Cordis `apply` contract and config consumption are the stable surface.
+// changes. Registration APIs are propped on the current contract first and probed
+// defensively across known legacy shapes as a bottom path; the Cordis `apply`
+// contract and config consumption are the stable surface.
+//
+// 0.2.x/0.3.0 adaptation (window 队66, 2026-12-17, aligned against upstream
+// 0.3.0-rc.3/master d87fa15 docs): commands register via
+// ctx.commands.register(CommandDefinition) (legacy ctx.command(...).action kept as
+// bottom path); the gate tool carries the full ToolDefinition (output.render
+// projection + execute(args, exec) forwarding exec.signal for cooperative
+// cancellation + optional timeoutMs); plugin-owned resources move to ctx.effect()
+// disposers (ctx.on('ready'/'dispose') kept as bottom path); a Standard Schema
+// `Config` validator is exported (additive-only, 14 declared keys across the
+// preview.10/11/12 generations, unknown keys pass through).
+//
+// MCP wiring — 乙径 (window 队74, 2026-12-17; PI 1217 09:18 §1.3-6 ruling 「甲，乙」:
+// interface generation = 0.2/0.3 new-generation face, MCP wiring = native hosting):
+// the condensate-field MCP server (mcp/mcp_server.py) is contributed to the
+// harness's native McpServerManager via ctx.mcpManager.register('deposon', entry).
+// The manager spawns the server for the plugin's lifetime, owns the stdio JSON-RPC
+// exchange, and adapts the discovered tools into the harness tool registry under
+// the `mcp__deposon__` namespace. The former self-spawn + forwarding path (甲径)
+// is fully retired — 0 spawn-forwarding residue. Counts-only brief liveness is
+// preserved by watching the ledger file (fs.watch) instead of hooking tool calls
+// (which the plugin no longer sees); the human audit command runs through
+// mcp/thermo_cli.py (CLI face, same audit_text rendering — 0 MCP coupling).
+//
+// Python interpreter resolution (队74 修面; 队53 real-host re-verification defect
+// face, 队92 乙-4 adjudicated 修面向): non-interactive sessions on conda hosts
+// often expose no bare `python3` on PATH (the real-host update-path run hit
+// exactly this: `spawn python3` → ENOENT → post-install selfcheck FAIL →
+// fail-loud rollback, deterministic 4/4). Resolution chain: explicit
+// config.python / DEPOSON_PYTHON → `python3` → `python` → well-known conda/system
+// interpreter locations. Every fallback warns loudly, the resolved face is
+// recorded (`python#<resolved>`), and no usable interpreter at all fails loudly
+// at every spawn face with the probed list. 0 silent substitution.
 
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, statSync, watch as fsWatch } from 'node:fs'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -22,14 +55,20 @@ export const usage = `
 deposon habit-probe harness for dsh:
 - deposon-gate-check / deposon_gate_check: run the pre-registered gates
   arithmetic self-test (tests/test_gates.py — pure math, no external data).
-- thermo face (preview.10, living-water habit + phantom limb):
-  tools deposon_habit_write / deposon_habit_read / deposon_thermo_audit /
-  deposon_thermo_settle (forwarded to mcp/mcp_server.py over stdio JSON-RPC);
-  commands deposon-belief (print the belief block) and deposon-thermo-audit;
+- thermo face (preview.10, living-water habit + phantom limb), hosted natively:
+  the plugin registers mcp/mcp_server.py with ctx.mcpManager (server name
+  "deposon"), so the harness hosts it and exposes its tools under the
+  mcp__deposon__ namespace: deposon_habit_write / deposon_habit_read /
+  deposon_thermo_audit / deposon_thermo_settle. 0 self-spawn forwarding.
+- commands: deposon-belief (print the belief block) and deposon-thermo-audit
+  (read-only audit via mcp/thermo_cli.py);
   the phantom-limb belief block is injected as a system-prompt section and a
-  counts-only brief (live rows / phantom limbs) as runtime context.
+  counts-only brief (live rows / phantom limbs) as runtime context, refreshed
+  whenever the ledger file changes.
 Configuration (via cordis.patch.yml config or DEPOSON_* env):
-- python: interpreter to use (default "python3", env DEPOSON_PYTHON)
+- python: preferred interpreter (default "python3", env DEPOSON_PYTHON; a
+  resolution chain falls back across python3/python/conda-system locations,
+  every fallback warns)
 - timeoutMs: self-test timeout in ms (default 120000, env DEPOSON_TIMEOUT_MS)
 - ledger: ledger path (default ~/.deposon/ledger.jsonl, env DEPOSON_LEDGER)
 - lang: belief block language zh|en|both (default zh, env DEPOSON_PL_LANG)
@@ -37,7 +76,7 @@ Configuration (via cordis.patch.yml config or DEPOSON_* env):
 - brief: counts-only runtime context (default true, env DEPOSON_THERMO_BRIEF)
 - footer: thermodynamic footer on write/read receipts (default true, env DEPOSON_THERMO_FOOTER)
 - thermo: thermodynamic parameters as a JSON string (env DEPOSON_THERMO)
-- toolTimeoutMs: per MCP request timeout in ms (default 60000, env DEPOSON_TOOL_TIMEOUT_MS)
+- toolTimeoutMs: per MCP tool-call timeout in ms (default 60000, env DEPOSON_TOOL_TIMEOUT_MS)
 Update/upgrade (preview.12, deepseek-harness contract):
 - node plugin/update.mjs selfcheck | plan | apply --src <path|url> | rollback
   (version/dependency/config/rollback-plane checks; ledger data is never migrated
@@ -50,82 +89,33 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 // Thermo face (preview.10): living-water habit organ + phantom-limb belief block.
 //
 // Single source of truth = mcp/mcp_server.py (stdio JSON-RPC 2.0, line-delimited).
-// The plugin hosts it as a lazily spawned child and forwards every tool call to
-// it, so the model sees exactly the MCP tool surface and one ledger semantics
-// (gate, dissipation, phantom lines, self-settling conservation core). The
-// static THERMO_TOOLS mirror of the server's TOOLS_SPEC is kept in parity by
-// tests/test_plugin_load.mjs (live tools/list deep-equal).
+// The plugin hosts it through the harness's native McpServerManager (乙径): the
+// manager spawns the server for the plugin's lifetime and adapts its tools into
+// the harness tool registry under the mcp__deposon__ namespace, so the model sees
+// exactly the MCP tool surface and one ledger semantics (gate, dissipation,
+// phantom lines, self-settling conservation core). The plugin keeps the prompt
+// faces (belief block, counts-only brief) and the human command faces; the MCP
+// protocol exchange itself is owned by the harness.
 // ---------------------------------------------------------------------------
-// Version self-report (preview.12): read package.json — the MCP clientInfo and the
-// update/upgrade path must never carry a hand-written version string (drift = lie).
+// Version self-report (preview.12): read package.json — the update/upgrade path
+// must never carry a hand-written version string (drift = lie).
 const PKG_VERSION = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version
 
 const MCP_SERVER = path.join(ROOT, 'mcp', 'mcp_server.py')
 const THERMO_CLI = path.join(ROOT, 'mcp', 'thermo_cli.py')
-const MCP_PROTOCOL = '2024-11-05'
+const MCP_SERVER_NAME = 'deposon'
+const MCP_TOOL_NAMES = [
+  'deposon_habit_write',
+  'deposon_habit_read',
+  'deposon_thermo_audit',
+  'deposon_thermo_settle',
+]
 const BELIEF_SECTION = 'deposon:phantom-belief'
 const BRIEF_CONTEXT = 'deposon:thermo-brief'
 // dsh-system-prompt section orders: MCP_SERVERS 3100, TOOLS_SDK 5000; runtime
 // contexts: SUBAGENT_DELEGATION 120, HARNESS_SOURCE 200 (see @deepseek-ai/dsh-system-prompt).
 const BELIEF_ORDER = 3150
 const BRIEF_ORDER = 130
-
-const THERMO_TOOLS = [
-  {
-    name: 'deposon_habit_write',
-    description:
-      '凝子场凝华：向活水习惯账本写入一条习惯（key 点分层级定位·text 渲染位文本）。' +
-      '追加式落盘·外置承载·换模不丢；同键重写＝旧版本散失（留幻肢）。',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        key: { type: 'string', description: '条目键·点分层级（如 habit.morning）' },
-        text: { type: 'string', description: '条目文本（渲染位内容）' },
-      },
-      required: ['key', 'text'],
-    },
-  },
-  {
-    name: 'deposon_habit_read',
-    description:
-      '凝子场检索：按键前缀回读活水习惯·返回渲染位文本（每行『key: text』）。' +
-      '门只透射最相关的至多 k 条（其余被拒＝熵输出·自付㶲散失）；已散失的习惯以' +
-      '『⟨幻肢⟩』行回射（可感不可复原）。幻肢行键位＝查询前缀（非存储键·K-out 一般形）。' +
-      '0 原始账本注入（DR-4）。回执带热力学脚注。',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        prefix: { type: 'string', description: '键前缀过滤（空串＝全账本）' },
-        k: { type: 'integer', description: '门预算：至多透射的条数（缺省 8）' },
-      },
-      required: ['prefix'],
-    },
-  },
-  {
-    name: 'deposon_thermo_audit',
-    description:
-      'deposon 热力学审计（只读）：四账 Φ/R/D/U·守恒核·耗散通道利用率·散失成因·耗散选择性。' +
-      '账本自检·不依赖外部对账。',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        format: { type: 'string', enum: ['text', 'json'], description: '缺省 text' },
-      },
-    },
-  },
-  {
-    name: 'deposon_thermo_settle',
-    description:
-      'deposon 结算（自解帐本）：物化期衰减＋视界散热（久未透射的习惯散失留幻肢）·' +
-      '守恒核自检·落结算快照。close=true 为单元终核：全部在场习惯散失·U=0。',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        close: { type: 'boolean', description: '单元终核（缺省 false）' },
-      },
-    },
-  },
-]
 
 /** Model-facing text of one MCP tools/call result (text blocks joined by newline). */
 function extractText(result) {
@@ -136,130 +126,66 @@ function extractText(result) {
     .join('\n')
 }
 
-/** Minimal stdio JSON-RPC client for the condensate-field MCP server (lazy spawn). */
-class McpStdio {
-  constructor(opts) {
-    this.opts = opts
-    this.child = null
-    this.buf = ''
-    this.errTail = ''
-    this.pending = new Map()
-    this.nextId = 1
-    this.starting = null
-  }
+// ---------------------------------------------------------------------------
+// Python interpreter resolution (队74 修面 — 队53 复验缺陷修面·队92 乙-4 定谳采).
+// ---------------------------------------------------------------------------
+const PY_VERSION_ARGS = ['-c', 'import sys; sys.stdout.write(str(sys.version_info[0]) + "." + str(sys.version_info[1]))']
 
-  get alive() {
-    return !!(this.child && this.child.exitCode === null && !this.child.killed)
-  }
+function pythonUsable(cmd) {
+  try {
+    const r = spawnSync(cmd, PY_VERSION_ARGS, { timeout: 15000 })
+    return r.status === 0 && /^\d+\.\d+/.test(String(r.stdout ?? ''))
+      ? String(r.stdout).trim()
+      : null
+  } catch { return null }
+}
 
-  async start() {
-    if (this.alive) return
-    if (this.starting) return this.starting
-    this.starting = (async () => {
-      const child = spawn(this.opts.cmd, this.opts.args, {
-        cwd: this.opts.cwd,
-        stdio: ['pipe', 'pipe', 'pipe'],
-        env: this.opts.env,
-      })
-      this.child = child
-      child.stdout.setEncoding('utf8')
-      child.stdout.on('data', (d) => this._onData(d))
-      child.stderr.setEncoding('utf8')
-      child.stderr.on('data', (d) => { this.errTail = (this.errTail + d).slice(-2000) })
-      // A write after the child died surfaces on stdin; the exit handler rejects pending.
-      child.stdin.on('error', () => {})
-      child.on('error', (e) => this._fail(new Error(`deposon mcp spawn failed: ${e?.message ?? e}`)))
-      child.on('exit', (code, signal) =>
-        this._fail(new Error(`deposon mcp server exited (code=${code}, signal=${signal})`)))
-      const init = await this.request('initialize', {
-        protocolVersion: MCP_PROTOCOL,
-        capabilities: {},
-        clientInfo: { name: 'dsh-plugin-deposon', version: PKG_VERSION },
-      })
-      // I-3 era handshake: the server self-reports its ledger era; kept on the client
-      // handle so hosts/tests can assert it (executor | preview.10).
-      this.era = init?.era ?? null
-      this.notify('notifications/initialized')
-    })()
-    try {
-      await this.starting
-    } finally {
-      this.starting = null
-    }
+function pyCandidates(preferred) {
+  const list = []
+  const push = (c) => { if (c && !list.includes(c)) list.push(c) }
+  push(preferred)
+  push('python3')
+  push('python')
+  // conda roots first (host layout evidence: interpreters frequently live under a
+  // conda root that non-interactive sessions do not carry on PATH), then system paths.
+  for (const root of [process.env.CONDA_PREFIX, path.join(os.homedir(), 'miniconda3'), path.join(os.homedir(), 'anaconda3'), '/opt/miniconda3', '/opt/anaconda3']) {
+    if (!root) continue
+    push(path.join(root, 'bin', 'python3'))
+    push(path.join(root, 'bin', 'python'))
   }
+  push('/usr/local/bin/python3')
+  push('/usr/bin/python3')
+  push('/usr/local/bin/python')
+  push('/usr/bin/python')
+  return list
+}
 
-  _onData(d) {
-    this.buf += d
-    let i
-    while ((i = this.buf.indexOf('\n')) >= 0) {
-      const line = this.buf.slice(0, i).trim()
-      this.buf = this.buf.slice(i + 1)
-      if (!line) continue
-      let msg
-      try { msg = JSON.parse(line) } catch { continue }
-      const id = msg?.id
-      if (id === undefined || id === null) continue // server-side notification
-      const p = this.pending.get(id)
-      if (!p) continue
-      this.pending.delete(id)
-      clearTimeout(p.timer)
-      if (msg.error) {
-        p.reject(new Error(`deposon mcp ${p.method}: ${msg.error.message ?? JSON.stringify(msg.error)}`))
-      } else {
-        p.resolve(msg.result)
-      }
-    }
+let _pyCache = null
+/**
+ * Resolve a usable python interpreter. First candidate that answers wins; every
+ * fallback warns loudly; nothing usable => { resolved: null } and every spawn
+ * face fails loudly with the probed list (0 silent substitution).
+ */
+function resolvePython(preferred, ctx) {
+  const key = preferred ?? ''
+  if (_pyCache && _pyCache.key === key) return _pyCache
+  const probed = []
+  let resolved = null
+  let version = null
+  for (const cand of pyCandidates(preferred)) {
+    const ver = pythonUsable(cand)
+    probed.push(`${cand}${ver ? ` (${ver})` : ' (unusable)'}`)
+    if (ver && !resolved) { resolved = cand; version = ver }
   }
-
-  _fail(err) {
-    const pending = [...this.pending.values()]
-    this.pending.clear()
-    for (const p of pending) {
-      clearTimeout(p.timer)
-      p.reject(err)
-    }
+  if (resolved && resolved !== (preferred ?? 'python3')) {
+    ctx?.logger?.warn?.(
+      `deposon: preferred python "${preferred ?? 'python3'}" unusable — resolved "${resolved}" (${version}) [probed: ${probed.join('; ')}]`)
+  } else if (!resolved) {
+    ctx?.logger?.warn?.(
+      `deposon: no usable python interpreter found [probed: ${probed.join('; ')}] — gates self-test and the MCP server face will fail loudly until one is available (config python / DEPOSON_PYTHON)`)
   }
-
-  request(method, params) {
-    return new Promise((resolve, reject) => {
-      const id = this.nextId++
-      const timer = setTimeout(() => {
-        this.pending.delete(id)
-        reject(new Error(`deposon mcp ${method}: timeout after ${this.opts.timeoutMs}ms`))
-      }, this.opts.timeoutMs)
-      this.pending.set(id, { resolve, reject, timer, method })
-      try {
-        this.child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n')
-      } catch (e) {
-        clearTimeout(timer)
-        this.pending.delete(id)
-        reject(new Error(`deposon mcp ${method}: write failed (${e?.message ?? e})`))
-      }
-    })
-  }
-
-  notify(method, params) {
-    try {
-      this.child?.stdin.write(JSON.stringify({ jsonrpc: '2.0', method, params }) + '\n')
-    } catch { /* server tolerates a missed notification */ }
-  }
-
-  async callTool(name, args) {
-    await this.start()
-    return this.request('tools/call', { name, arguments: args ?? {} })
-  }
-
-  async listTools() {
-    await this.start()
-    return this.request('tools/list', {})
-  }
-
-  stop() {
-    const c = this.child
-    this.child = null
-    this._fail(new Error('deposon mcp client stopped'))
-    try { c?.kill() } catch { /* already gone */ }
-  }
+  _pyCache = { key, resolved, version, probed }
+  return _pyCache
 }
 
 /** Phantom-limb belief block — read from mcp/phantom_limb.{zh,en}.txt (single text source with the MCP face). */
@@ -276,8 +202,9 @@ function flagOn(value, fallback) {
   return !['0', 'false', 'no', 'off'].includes(String(value).toLowerCase())
 }
 
-/** dsh ToolDefinition mirroring the official MCP bridge shape (content array, isError -> throw). */
-function toolDefinition(spec, invoke) {
+/** dsh ToolDefinition (0.2+/0.3 contract): mandatory `output` declaration, `execute(args, exec)`
+ * forwarding `exec.signal` for cooperative cancellation, optional collaborative `timeoutMs`. */
+function toolDefinition(spec, invoke, timeoutMs) {
   return {
     name: spec.name,
     description: spec.description,
@@ -291,52 +218,49 @@ function toolDefinition(spec, invoke) {
       },
       render: (_args, value) => [{ type: 'text', text: extractText(value) }],
     },
-    async execute(args) {
+    ...(Number.isFinite(timeoutMs) && timeoutMs > 0 ? { timeoutMs } : {}),
+    async execute(args, exec) {
       const a = (typeof args === 'object' && args !== null && !Array.isArray(args)) ? args : {}
-      const res = await invoke(a)
+      const res = await invoke(a, exec?.signal)
       if (res && res.isError) throw new Error(extractText(res) || `${spec.name} failed`)
       return { content: Array.isArray(res?.content) ? res.content : [] }
     },
   }
 }
 
-function registerThermoTool(ctx, spec, invoke, registered) {
-  // (a) dsh native registry: ctx.tools.register(ToolDefinition)
-  const tools = ctx?.tools
-  if (tools && typeof tools.register === 'function') {
+/** Human command registration, converged on the 0.2+ CommandsRuntime contract
+ * (ctx.commands.register(CommandDefinition) → CommandResult), with the preview-era
+ * ctx.command(name, desc) + .action(fn) face kept as the bottom path. */
+function registerCommand(ctx, def, legacy, registered) {
+  const commands = ctx?.commands
+  if (commands && typeof commands.register === 'function') {
     try {
-      tools.register(toolDefinition(spec, invoke))
-      registered.push(`ctx.tools.register#${spec.name}`)
+      commands.register({
+        name: def.name,
+        description: def.description,
+        handler: async (invocation) => {
+          try {
+            const out = await def.run(invocation)
+            return {
+              kind: 'success',
+              text: typeof out === 'string' ? out : JSON.stringify(out, null, 2),
+            }
+          } catch (e) {
+            return { kind: 'error', text: `${def.name} failed: ${e?.message ?? e}` }
+          }
+        },
+      })
+      registered.push(`ctx.commands.register#${def.name}`)
       return
     } catch (e) {
-      ctx?.logger?.warn?.(`deposon: tools.register skipped for ${spec.name}: ${e?.message ?? e}`)
+      ctx?.logger?.warn?.(`deposon: commands.register skipped for ${def.name}: ${e?.message ?? e}`)
     }
   }
-  // (b) preview-era variance (same probe order as gate_check): .add / .register with invoke spec
-  for (const key of ['tool', 'tools', 'agentTools']) {
-    const surface = ctx?.[key]
-    if (!surface) continue
-    try {
-      const probe = {
-        name: spec.name,
-        description: spec.description,
-        parameters: spec.inputSchema,
-        inputSchema: spec.inputSchema,
-        invoke,
-      }
-      if (typeof surface.add === 'function') {
-        surface.add(probe)
-        registered.push(`ctx.${key}.add#${spec.name}`)
-        return
-      }
-      if (typeof surface.register === 'function') {
-        surface.register(probe)
-        registered.push(`ctx.${key}.register#${spec.name}`)
-        return
-      }
-    } catch (e) {
-      // defensive: preview-era API drift must not break plugin load
-    }
+  // bottom path: legacy function-style registration (no current-doc backing)
+  try {
+    if (typeof ctx.command === 'function') legacy()
+  } catch (e) {
+    ctx?.logger?.warn?.(`deposon: command ${def.name} registration skipped: ${e?.message ?? e}`)
   }
 }
 
@@ -362,6 +286,7 @@ function makeThermoFace(ctx, config, base) {
   const principal = config.principal ?? env.DEPOSON_PRINCIPAL ?? null
   const registered = base.registered
 
+  // Full environment for plugin-side one-shot spawns (spawn replaces env entirely).
   const childEnv = {
     ...env,
     PYTHONIOENCODING: 'utf-8',
@@ -380,12 +305,59 @@ function makeThermoFace(ctx, config, base) {
   if (principal) childEnv.DEPOSON_PRINCIPAL = principal
   if (thermo) childEnv.DEPOSON_THERMO = typeof thermo === 'string' ? thermo : JSON.stringify(thermo)
   else delete childEnv.DEPOSON_THERMO
+
+  // Delta environment for the hosted MCP server: the McpServerManager merges the
+  // entry's env over its scrubbed parent env (upstream mcp-client transport.ts
+  // buildChildEnv), so only the deltas ship here.
+  const mcpEnv = {
+    PYTHONIOENCODING: 'utf-8',
+    CONDENSATE_LEDGER: ledger,
+    DEPOSON_PL_LANG: lang,
+    DEPOSON_THERMO_FOOTER: footerOn ? '1' : '0',
+    DEPOSON_EXECUTOR: executorOn ? '1' : '0',
+    DEPOSON_POOL: pool,
+    DEPOSON_G_POLICY: gPolicy,
+    DEPOSON_MASS_BUCKET: massBucket ? '1' : '0',
+    DEPOSON_PHANTOM_FORM: phantomForm,
+    DEPOSON_KIN_SCOPE: kinScope,
+    DEPOSON_ADDR_SCHEMA: addrSchema ? '1' : '0',
+  }
+  if (qRef > 0) mcpEnv.DEPOSON_Q_REF = String(qRef)
+  if (principal) mcpEnv.DEPOSON_PRINCIPAL = principal
+  if (thermo) mcpEnv.DEPOSON_THERMO = typeof thermo === 'string' ? thermo : JSON.stringify(thermo)
+
   try { mkdirSync(path.dirname(ledger), { recursive: true }) } catch { /* dir may already exist */ }
 
-  const client = new McpStdio({ cmd: base.python, args: [MCP_SERVER], cwd: ROOT, env: childEnv, timeoutMs })
+  // ---- MCP wiring — 乙径 (native McpServerManager hosting; 甲径 retired, 0 residue) ----
+  const entry = {
+    transport: 'stdio',
+    command: base.python,
+    args: [MCP_SERVER],
+    cwd: ROOT,
+    env: mcpEnv,
+    toolLoading: 'eager',
+    ...(Number.isFinite(timeoutMs) && timeoutMs > 0 ? { toolCallTimeoutMs: timeoutMs } : {}),
+  }
+  let unregister = null
+  const manager = ctx?.mcpManager
+  if (manager && typeof manager.register === 'function') {
+    try {
+      unregister = manager.register(MCP_SERVER_NAME, entry)
+      registered.push(`ctx.mcpManager.register#${MCP_SERVER_NAME}`)
+    } catch (e) {
+      ctx?.logger?.warn?.(`deposon: mcpManager registration failed — the condensate-field tools will not be hosted (${e?.message ?? e})`)
+    }
+  } else {
+    ctx?.logger?.warn?.(
+      'deposon: ctx.mcpManager unavailable — the condensate-field MCP tools are not hosted on this host ' +
+      '(0.2+/0.3 native hosting face). No self-spawn fallback by design (乙径 ruling: 0 spawn-forwarding residue); ' +
+      'upgrade the harness or configure the server as a configured MCP server.')
+  }
 
   // Counts-only runtime context (live rows / phantom limbs): cached text refreshed
-  // asynchronously after tool calls (never blocks prompt assembly on a child process).
+  // asynchronously (never blocks prompt assembly on a child process). Liveness face:
+  // watch the ledger's directory — writes/updates land through the hosted MCP server,
+  // which the plugin no longer observes directly (甲径 hook retired with the wire).
   let briefCache = ''
   let refreshing = false
   function refreshBrief() {
@@ -410,12 +382,62 @@ function makeThermoFace(ctx, config, base) {
     })
   }
 
-  const invoke = (name) => async (args) => {
-    const res = await client.callTool(name, args)
-    refreshBrief()
-    return res
+  let briefWatcher = null
+  let briefWatchDebounce = null
+  if (briefOn) {
+    try {
+      const dir = path.dirname(ledger)
+      const name = path.basename(ledger)
+      briefWatcher = fsWatch(dir, (event, file) => {
+        if (file && file !== name) return
+        if (briefWatchDebounce) clearTimeout(briefWatchDebounce)
+        briefWatchDebounce = setTimeout(refreshBrief, 250)
+      })
+      briefWatcher?.unref?.()
+      registered.push('fs.watch#thermo-brief')
+    } catch (e) {
+      ctx?.logger?.warn?.(`deposon: ledger watch unavailable (${e?.message ?? e}) — the brief refreshes at mount and after audit runs only`)
+    }
   }
-  for (const spec of THERMO_TOOLS) registerThermoTool(ctx, spec, invoke(spec.name), registered)
+
+  // One-shot thermo CLI runner (audit face for the human command; the CLI renders
+  // the same audit_text as the hosted server's tool — 0 MCP coupling, 0 forwarding).
+  function runThermoCli(action, { signal, json = false, close = false } = {}) {
+    return new Promise((resolve) => {
+      const args = [THERMO_CLI, action]
+      if (json) args.push('--json')
+      if (close) args.push('--close')
+      const child = spawn(base.python, args, {
+        cwd: ROOT,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: childEnv,
+      })
+      let out = ''
+      let err = ''
+      let onAbort = null
+      const finish = () => { if (onAbort) signal.removeEventListener('abort', onAbort) }
+      const timer = setTimeout(() => { child.kill('SIGKILL') }, Number(base.toolTimeoutMs) || 60000)
+      if (signal) {
+        const abort = () => child.kill('SIGKILL')
+        if (signal.aborted) child.kill('SIGKILL')
+        else { onAbort = abort; signal.addEventListener('abort', abort, { once: true }) }
+      }
+      child.stdout.setEncoding('utf8')
+      child.stderr.setEncoding('utf8')
+      child.stdout.on('data', (d) => { out += d })
+      child.stderr.on('data', (d) => { err += d })
+      child.on('error', (e) => {
+        clearTimeout(timer)
+        finish()
+        resolve({ ok: false, error: `spawn failed: ${e?.message ?? e}` })
+      })
+      child.on('close', (code, sig) => {
+        clearTimeout(timer)
+        finish()
+        resolve({ ok: code === 0, exitCode: code, signal: sig ?? null, text: out, stderrTail: err.slice(-2000) })
+      })
+    })
+  }
 
   // Phantom-limb belief block as a system-prompt section (0 habit data: protocol text only).
   let belief = null
@@ -443,25 +465,49 @@ function makeThermoFace(ctx, config, base) {
     }
   }
 
-  // Human-facing commands: print the belief block / run the read-only audit.
-  try {
-    if (typeof ctx.command === 'function') {
-      if (beliefOn) {
+  // Human-facing commands (R-1 CommandDefinition contract; legacy face kept as bottom
+  // path inside registerCommand): print the belief block / run the read-only audit.
+  if (beliefOn) {
+    registerCommand(
+      ctx,
+      {
+        name: 'deposon-belief',
+        description: 'print the deposon phantom-limb belief block injected into the system prompt',
+        run: () => beliefText(lang),
+      },
+      () => {
         const cmd = ctx.command('deposon-belief', 'print the deposon phantom-limb belief block injected into the system prompt')
         if (cmd && typeof cmd.action === 'function') {
           cmd.action(() => beliefText(lang))
           registered.push('ctx.command#deposon-belief')
         }
-      }
+      },
+      registered,
+    )
+  }
+  registerCommand(
+    ctx,
+    {
+      name: 'deposon-thermo-audit',
+      description: 'read-only thermodynamic audit of the deposon living-water ledger (self-settling, no external reconciliation)',
+      run: async (invocation) => {
+        const r = await runThermoCli('audit', { signal: invocation?.signal })
+        if (!r.ok) throw new Error(r.error || r.stderrTail || `thermo audit failed (exit=${r.exitCode ?? 'n/a'})`)
+        return r.text.trimEnd()
+      },
+    },
+    () => {
       const cmd = ctx.command('deposon-thermo-audit', 'read-only thermodynamic audit of the deposon living-water ledger (self-settling, no external reconciliation)')
       if (cmd && typeof cmd.action === 'function') {
-        cmd.action(() => client.callTool('deposon_thermo_audit', { format: 'text' }).then((r) => extractText(r)))
+        cmd.action(() => runThermoCli('audit').then((r) => {
+          if (!r.ok) throw new Error(r.error || r.stderrTail || `thermo audit failed (exit=${r.exitCode ?? 'n/a'})`)
+          return r.text.trimEnd()
+        }))
         registered.push('ctx.command#deposon-thermo-audit')
       }
-    }
-  } catch (e) {
-    ctx?.logger?.warn?.(`deposon: thermo command registration skipped: ${e?.message ?? e}`)
-  }
+    },
+    registered,
+  )
 
   // I-4 host-side dependency probe (preview.12): when the executor face is on, the
   // MCP server hard-requires cryptography. The server itself fail-louds (stderr +
@@ -481,20 +527,95 @@ function makeThermoFace(ctx, config, base) {
     } catch { /* probe must never break plugin load */ }
   }
 
-  // Prime the counts-only brief once the harness is up; stop the child on dispose.
-  try { ctx.on?.('ready', refreshBrief) } catch { /* lifecycle optional */ }
-  try { ctx.on?.('dispose', () => client.stop()) } catch { /* lifecycle optional */ }
+  // Mount-time brief prime + watcher lifecycle (R-7): the plugin-owned resource here
+  // is only the ledger watcher (the MCP server belongs to the manager — its lifetime
+  // is the plugin fiber by contract). ctx.effect() carries the disposer; the
+  // preview-era ctx.on('dispose') face is kept as bottom path.
+  refreshBrief()
+  const closeWatcher = () => { try { briefWatcher?.close() } catch { /* already gone */ } }
+  if (typeof ctx?.effect === 'function') {
+    try {
+      ctx.effect(() => closeWatcher)
+      registered.push('ctx.effect#thermo-brief-watcher')
+    } catch (e) {
+      ctx?.logger?.warn?.(`deposon: effect registration skipped: ${e?.message ?? e}`)
+      try { ctx.on?.('dispose', closeWatcher) } catch { /* lifecycle optional */ }
+    }
+  } else {
+    try { ctx.on?.('dispose', closeWatcher) } catch { /* lifecycle optional */ }
+  }
 
   return {
-    client,
+    mcp: { name: MCP_SERVER_NAME, entry, unregister, hosted: !!unregister },
     ledger,
     lang,
     belief,
-    tools: THERMO_TOOLS.map((t) => t.name),
+    tools: MCP_TOOL_NAMES,
     brief: () => briefCache,
-    call: (name, args) => client.callTool(name, args),
-    stop: () => client.stop(),
+    refreshBrief,
+    audit: (opts) => runThermoCli('audit', opts),
+    python: base.python,
+    stop: () => {
+      try { unregister?.() } catch { /* idempotent disposer */ }
+      closeWatcher()
+      unregister = null
+    },
   }
+}
+
+// ---------------------------------------------------------------------------
+// Config schema (R-8, dsh 0.2+/0.3 contract): plugins must export a `Config` that
+// validates the cordis.yml/patch `config` block before apply runs (fail-loud on a
+// bad face — the fiber goes FAILED instead of starting half-configured). This is a
+// Standard Schema (v1) validator — the host accepts any Standard Schema validator,
+// so no schema dependency is added. Declared face = the additive-only config keys
+// across the preview.10/11/12 generations (same three-generation inventory as
+// plugin/update.mjs). Unknown keys pass through untouched: the runtime consumes
+// config dynamically (env fallbacks per key) and the contract is additive-only.
+// ---------------------------------------------------------------------------
+const CONFIG_KEY_CHECKS = {
+  // preview.10 generation
+  python: (v) => typeof v === 'string',
+  timeoutMs: (v) => typeof v === 'number' && Number.isFinite(v),
+  ledger: (v) => v === null || typeof v === 'string',
+  lang: (v) => v === 'zh' || v === 'en' || v === 'both',
+  belief: (v) => typeof v === 'boolean' || ['0', '1', 'true', 'false', 'yes', 'no', 'on', 'off'].includes(String(v).toLowerCase()),
+  brief: (v) => typeof v === 'boolean' || ['0', '1', 'true', 'false', 'yes', 'no', 'on', 'off'].includes(String(v).toLowerCase()),
+  footer: (v) => typeof v === 'boolean' || ['0', '1', 'true', 'false', 'yes', 'no', 'on', 'off'].includes(String(v).toLowerCase()),
+  thermo: (v) => v === null || typeof v === 'string' || (typeof v === 'object' && !Array.isArray(v)),
+  // preview.11 generation
+  executor: (v) => typeof v === 'boolean' || ['0', '1', 'true', 'false', 'yes', 'no', 'on', 'off'].includes(String(v).toLowerCase()),
+  pool: (v) => v === null || typeof v === 'string',
+  gPolicy: (v) => v === 'p1' || v === 'off',
+  addrSchema: (v) => typeof v === 'boolean' || ['0', '1', 'true', 'false', 'yes', 'no', 'on', 'off'].includes(String(v).toLowerCase()),
+  principal: (v) => v === null || typeof v === 'string',
+  toolTimeoutMs: (v) => typeof v === 'number' && Number.isFinite(v),
+  // preview.12 generation: no new patch keys (additive-only release)
+}
+
+export const Config = {
+  '~standard': {
+    version: 1,
+    vendor: 'dsh-plugin-deposon',
+    validate(value) {
+      if (value === undefined || value === null) return { value: {} }
+      if (typeof value !== 'object' || Array.isArray(value)) {
+        return {
+          issues: [{
+            message: `config must be an object, got ${Array.isArray(value) ? 'array' : typeof value}`,
+          }],
+        }
+      }
+      const issues = []
+      for (const [key, check] of Object.entries(CONFIG_KEY_CHECKS)) {
+        if (!(key in value)) continue
+        if (!check(value[key])) {
+          issues.push({ message: `config.${key}: invalid value ${JSON.stringify(value[key])}`, path: [key] })
+        }
+      }
+      return issues.length > 0 ? { issues } : { value }
+    },
+  },
 }
 
 export function apply(ctx, config = {}) {
@@ -507,31 +628,57 @@ export function apply(ctx, config = {}) {
 
   const registered = []
 
-  // Tool body: spawn the gates self-test and return a structured result.
-  function gateCheck() {
+  // Python resolution (队74 修面): first usable candidate wins, fallbacks warn, the
+  // resolved face is recorded; nothing usable keeps the preferred name and every
+  // spawn face fails loudly with the probed list.
+  const py = resolvePython(opts.python, ctx)
+  registered.push(`python#${py.resolved ?? 'unresolved'}`)
+  const python = py.resolved ?? opts.python
+
+  // Tool body: spawn the gates self-test and return a structured result. `signal`
+  // (R-3 ToolRunContext / CommandInvocation.cancellation) cooperatively kills the
+  // child; the promise still settles through the normal close path.
+  function gateCheck(signal) {
     return new Promise((resolve) => {
-      const child = spawn(opts.python, [opts.script], {
+      const child = spawn(python, [opts.script], {
         cwd: ROOT,
         stdio: ['ignore', 'pipe', 'pipe'],
       })
       let out = ''
       let err = ''
+      let onAbort = null
+      const finish = () => {
+        if (onAbort) signal.removeEventListener('abort', onAbort)
+      }
       const timer = setTimeout(() => {
         child.kill('SIGKILL')
       }, opts.timeoutMs)
+      if (signal) {
+        const abort = () => child.kill('SIGKILL')
+        if (signal.aborted) child.kill('SIGKILL')
+        else {
+          onAbort = abort
+          signal.addEventListener('abort', abort, { once: true })
+        }
+      }
       child.stdout.on('data', (d) => { out += d })
       child.stderr.on('data', (d) => { err += d })
       child.on('error', (e) => {
         clearTimeout(timer)
-        resolve({ ok: false, error: `spawn failed: ${e?.message ?? e}` })
+        finish()
+        resolve({
+          ok: false,
+          error: `spawn failed: ${e?.message ?? e}${py.resolved ? '' : ` — no usable python interpreter (probed: ${py.probed.join('; ')})`}`,
+        })
       })
-      child.on('close', (code, signal) => {
+      child.on('close', (code, sig) => {
         clearTimeout(timer)
+        finish()
         resolve({
           ok: code === 0,
           exitCode: code,
-          signal: signal ?? null,
-          command: `${opts.python} ${opts.script}`,
+          signal: sig ?? null,
+          command: `${python} ${opts.script}`,
           stdoutTail: out.slice(-4000),
           stderrTail: err.slice(-2000),
         })
@@ -539,9 +686,20 @@ export function apply(ctx, config = {}) {
     })
   }
 
-  // Surface 1 — Cordis command (Koishi-lineage standard): /deposon-gate-check
-  try {
-    if (typeof ctx.command === 'function') {
+  // Surface 1 — human command (R-1 CommandDefinition contract; legacy ctx.command
+  // face kept as bottom path inside registerCommand): /deposon-gate-check
+  registerCommand(
+    ctx,
+    {
+      name: 'deposon-gate-check',
+      description: 'run the deposon pre-registered gates arithmetic self-test (pure math, no external data)',
+      run: async (invocation) => {
+        const r = await gateCheck(invocation?.signal)
+        if (!r.ok) throw new Error(r.error || `gates self-test failed (exit=${r.exitCode ?? 'n/a'})`)
+        return r.stdoutTail.trimEnd() || `gates self-test exit 0 (${python} ${opts.script})`
+      },
+    },
+    () => {
       const cmd = ctx.command(
         'deposon-gate-check',
         'run the deposon pre-registered gates arithmetic self-test (pure math, no external data)',
@@ -550,49 +708,71 @@ export function apply(ctx, config = {}) {
         cmd.action(() => gateCheck())
         registered.push('ctx.command#deposon-gate-check')
       }
+    },
+    registered,
+  )
+
+  // Surface 2 — agent tool (R-2/R-3): full ToolDefinition via ctx.tools.register
+  // (primary), with the preview-era probe shapes (ctx.${key}.add / .register with the
+  // invoke spec) kept as the bottom path.
+  const gateToolSpec = {
+    name: 'deposon_gate_check',
+    description: 'Run the deposon pre-registered gates arithmetic self-test (pure math, no external data, no network)',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: true },
+  }
+  try {
+    if (ctx?.tools && typeof ctx.tools.register === 'function') {
+      ctx.tools.register(toolDefinition(gateToolSpec, async (_args, signal) => {
+        const r = await gateCheck(signal)
+        return {
+          content: [{ type: 'text', text: JSON.stringify(r, null, 2) }],
+          isError: !r.ok,
+        }
+      }, opts.timeoutMs))
+      registered.push('ctx.tools.register#deposon_gate_check')
+    } else {
+      throw new Error('no ctx.tools.register surface')
     }
   } catch (e) {
-    ctx?.logger?.warn?.(`deposon: command registration skipped: ${e?.message ?? e}`)
-  }
-
-  // Surface 2 — dsh agent-tool APIs (preview-era variance: probe known shapes).
-  for (const key of ['tool', 'tools', 'agentTools']) {
-    try {
-      const surface = ctx?.[key]
-      if (!surface) continue
-      const spec = {
-        name: 'deposon_gate_check',
-        description: 'Run the deposon pre-registered gates arithmetic self-test (pure math, no external data, no network)',
-        invoke: () => gateCheck(),
+    // bottom path: preview-era variance (probe known shapes, old spec form)
+    for (const key of ['tool', 'tools', 'agentTools']) {
+      try {
+        const surface = ctx?.[key]
+        if (!surface) continue
+        const spec = {
+          name: gateToolSpec.name,
+          description: gateToolSpec.description,
+          invoke: () => gateCheck(),
+        }
+        if (typeof surface.add === 'function') {
+          surface.add(spec)
+          registered.push(`ctx.${key}.add#deposon_gate_check`)
+          break
+        }
+        if (typeof surface.register === 'function') {
+          surface.register(spec)
+          registered.push(`ctx.${key}.register#deposon_gate_check`)
+          break
+        }
+      } catch (e2) {
+        // defensive: preview-era API drift must not break plugin load
       }
-      if (typeof surface.add === 'function') {
-        surface.add(spec)
-        registered.push(`ctx.${key}.add#deposon_gate_check`)
-        break
-      }
-      if (typeof surface.register === 'function') {
-        surface.register(spec)
-        registered.push(`ctx.${key}.register#deposon_gate_check`)
-        break
-      }
-    } catch (e) {
-      // defensive: preview-era API drift must not break plugin load
     }
   }
 
-  // Surface 3 — thermo face (preview.10): living-water habit tools + phantom-limb
-  // belief block + self-settling audit/settle, forwarded to mcp/mcp_server.py.
-  // gate_check above is intentionally untouched.
-  const thermo = makeThermoFace(ctx, config, { python: opts.python, registered })
+  // Surface 3 — thermo face (preview.10): living-water habit tools hosted by the
+  // native McpManager (乙径) + phantom-limb belief block + self-settling audit face.
+  const thermo = makeThermoFace(ctx, config, { python, registered, toolTimeoutMs: opts.timeoutMs })
 
-  // Lifecycle: observable evidence that the bundle mounted.
+  // Lifecycle: observable evidence that the bundle mounted. Logged directly at load
+  // completion — the current lifecycle contract carries no 'ready' event backing
+  // (R-7); the ledger watcher disposal runs through its ctx.effect() disposer and the
+  // MCP server lifetime is the plugin fiber by manager contract.
   try {
-    ctx.on?.('ready', () => {
-      ctx.logger?.info?.(
-        `dsh-plugin-deposon mounted (surfaces: ${registered.join(', ') || 'none'})`,
-      )
-    })
-  } catch (e) { /* lifecycle optional */ }
+    ctx.logger?.info?.(
+      `dsh-plugin-deposon mounted (surfaces: ${registered.join(', ') || 'none'})`,
+    )
+  } catch (e) { /* logger optional */ }
 
-  return { root: ROOT, registered, gateCheck, thermo }
+  return { root: ROOT, registered, gateCheck, thermo, python }
 }

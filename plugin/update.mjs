@@ -4,9 +4,10 @@
 // deepseek-harness (dsh) contract alignment for plugin update/upgrade, four pillars:
 //   version   — package.json is the single version source (the MCP clientInfo and this
 //               tool both read it; a hand-written version string anywhere else is drift).
-//   dependency — engines.node >=22, engines.dsh range, optional peerDependency
-//               @deepseek-ai/cordis, python3 on PATH, cryptography>=41 (hard only when
-//               the executor face is on — the E-off face is stdlib-only since preview.12).
+//   dependency — engines.node (dsh 0.2.3+: `^24.22.3 || >=26.13.1`), engines.dsh range,
+//               optional peerDependency @deepseek-ai/cordis, python3 on PATH,
+//               cryptography>=41 (hard only when the executor face is on — the E-off
+//               face is stdlib-only since preview.12).
 //   config    — bundle patch config keys + DEPOSON_* env are additive-only across
 //               releases; ledger data is NEVER migrated in place (append-only,
 //               era-separated by design: executor-era ledgers fail-loud on the
@@ -18,14 +19,16 @@
 //               files are outside the snapshot by construction.
 //
 // Verbs: selfcheck | plan | apply | rollback   (exit 0 ok · 2 incompatible/failed)
-// dsh host integration note (preview-era honesty): dsh's plugin manager command surface
-// is still moving. For path: sources this tool installs for real (full package files
-// copy). For git/npm sources it emits the recorded host command sequence (re-install =
-// upgrade) instead of pretending to install — 0 fake claims.
+// dsh host integration note (0.2.1-alpha.2+ contract): installing over an installed
+// package fails with `already-installed`; an upgrade = remove→install two steps. For
+// path: sources this tool installs for real (full package files copy). For git/npm
+// sources it emits the recorded host command sequence (remove→install) instead of
+// pretending to install — 0 fake claims.
 import { spawnSync } from 'node:child_process'
 import {
   cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync,
 } from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -33,7 +36,12 @@ const TOOL_DIR = path.dirname(fileURLToPath(import.meta.url))
 const DEFAULT_ROOT = path.resolve(TOOL_DIR, '..')
 
 const CONFIG_KEYS_PREVIEW10 = ['python', 'timeoutMs', 'ledger', 'lang', 'belief', 'brief', 'footer', 'thermo']
-const CONFIG_KEYS_PREVIEW11 = ['executor', 'pool', 'gPolicy', 'addrSchema', 'principal', 'toolTimeoutMs']
+// [修正·队66 dsh 插件适配窗 20261217] preview.11 generation corrected to the patch's
+// actual face: qRef / massBucket / phantomForm / kinScope ship in cordis.patch.yml and
+// are consumed by plugin/index.js, but were missing from this inventory (inventory
+// drift = lie — same rule as the version face). Additive-only contract unaffected
+// (these keys were only ever added, never removed or renamed).
+const CONFIG_KEYS_PREVIEW11 = ['executor', 'pool', 'gPolicy', 'qRef', 'massBucket', 'phantomForm', 'kinScope', 'addrSchema', 'principal', 'toolTimeoutMs']
 const CONFIG_KEYS_PREVIEW12 = [] // additive-only release: no new patch keys in preview.12
 
 const FAIL = []
@@ -50,18 +58,75 @@ const cmp3 = (a, b) => {
   for (let i = 0; i < 3; i++) if (A[i] !== B[i]) return A[i] < B[i] ? -1 : 1
   return 0
 }
-// minimal semver-range check: space-separated >=X / <X / >=X.Y.Z atoms only (engines use)
+// minimal semver-range check: `||`-alternated groups of space-separated atoms
+// (>=X / <=X / <X / >X / ^X / ~X / bare-exact) — engines face, incl. the dsh 0.2.3+
+// caret form `^24.22.3 || >=26.13.1`. [队66 适配窗扩展] the old parser only accepted
+// comparison atoms, which silently mis-parsed caret ranges.
+const rangeAtom = (ver, atom) => {
+  let m = atom.match(/^(>=|<=)\s*(.+)$/)
+  if (m) { const c = cmp3(ver, m[2]); return m[1] === '>=' ? c >= 0 : c <= 0 }
+  m = atom.match(/^(>|<)\s*(.+)$/)
+  if (m) { const c = cmp3(ver, m[2]); return m[1] === '>' ? c > 0 : c < 0 }
+  m = atom.match(/^[~^]\s*(.+)$/)
+  if (m) {
+    const base = semver(m[2])
+    const ge = cmp3(ver, m[2]) >= 0
+    const up = [base[0] + 1, 0, 0]
+    const A = semver(ver)
+    let cu = 0
+    for (let i = 0; i < 3; i++) if (A[i] !== up[i]) { cu = A[i] < up[i] ? -1 : 1; break }
+    return ge && cu < 0
+  }
+  return cmp3(ver, atom) === 0
+}
 const inRange = (ver, range) =>
-  String(range ?? '').split(/\s+/).filter(Boolean).every((atom) => {
-    const m = atom.match(/^(>=|<=|<|>)\s*(.+)$/)
-    if (!m) return cmp3(ver, atom) === 0
-    const c = cmp3(ver, m[2])
-    return m[1] === '>=' ? c >= 0 : m[1] === '<=' ? c <= 0 : m[1] === '<' ? c < 0 : c > 0
-  })
+  String(range ?? '').split('||').some((alt) =>
+    alt.trim().split(/\s+/).filter(Boolean).every((atom) => rangeAtom(ver, atom)))
+
+// update/upgrade path's own operational node floor (desk tool face). The declared
+// plugin engines are enforced by the HOST at install/load; below them this tool
+// reports the incompatibility loudly but stays operational for desk-level selftests.
+const TOOL_NODE_FLOOR = '>=22'
+
+// Python probe — same resolution chain as plugin/index.js resolvePython (队74 修面,
+// 队53 real-host re-verification defect face / 队92 乙-4 adjudicated 修面向): hosts
+// differ in how python is reachable (non-interactive sessions on conda hosts often
+// have no bare `python3` on PATH); probe the preferred name first, then the chain,
+// and report the resolved face loudly. 0 silent substitution: the JSON carries the
+// probed list when nothing answers.
+const PY_PROBE_CANDIDATES = (preferred) => {
+  const list = []
+  const push = (c) => { if (c && !list.includes(c)) list.push(c) }
+  push(preferred)
+  push('python3')
+  push('python')
+  for (const root of [process.env.CONDA_PREFIX, path.join(os.homedir(), 'miniconda3'), path.join(os.homedir(), 'anaconda3'), '/opt/miniconda3', '/opt/anaconda3']) {
+    if (!root) continue
+    push(path.join(root, 'bin', 'python3'))
+    push(path.join(root, 'bin', 'python'))
+  }
+  push('/usr/local/bin/python3')
+  push('/usr/bin/python3')
+  push('/usr/local/bin/python')
+  push('/usr/bin/python')
+  return list
+}
 
 function pythonProbe(python) {
-  const r = spawnSync(python, ['-c', 'import cryptography, sys; print(cryptography.__version__)'], { encoding: 'utf8' })
-  return r.status === 0 ? String(r.stdout ?? '').trim() : null
+  let resolved = null
+  const probed = []
+  for (const cand of PY_PROBE_CANDIDATES(python)) {
+    probed.push(cand)
+    let r = null
+    try {
+      r = spawnSync(cand, ['-c', 'import cryptography, sys; print(cryptography.__version__)'], { encoding: 'utf8', timeout: 15000 })
+    } catch { continue }
+    if (r.status === 0 && String(r.stdout ?? '').trim()) {
+      resolved = { cmd: cand, version: String(r.stdout).trim() }
+      break
+    }
+  }
+  return { resolved, probed }
 }
 
 function detectLedgerEra(p) {
@@ -87,20 +152,43 @@ function selfcheck(root) {
   const pkg = readJson(path.join(root, 'package.json'))
   const executorOn = (process.env.DEPOSON_EXECUTOR ?? '1').trim() !== '0'
   const python = process.env.DEPOSON_PYTHON || 'python3'
-  const cryptoVer = pythonProbe(python)
+  const pyProbe = pythonProbe(python)
+  const cryptoVer = pyProbe.resolved?.version ?? null
   const dshCli = spawnSync('dsh', ['--version'], { encoding: 'utf8' })
+  // Node face, tiered [队66 适配窗·值面自择如实录]: `hard` = this tool's own
+  // operational floor; `pass` = the declared plugin engines (host-enforced at
+  // install/load). A desk checkout below the declared engines reports pass:false
+  // loudly (console WARN + note) without failing the desk run — mirroring the
+  // dsh_cli "desk-level dev checkout; not a failure here" precedent in this same
+  // pillar. The apply() install gate below stays strictly hard-fail.
+  const nodeDeclaredOk = inRange(process.versions.node, pkg.engines?.node)
+  const nodeToolFloorOk = inRange(process.versions.node, TOOL_NODE_FLOOR)
+  if (!nodeDeclaredOk) {
+    console.warn(`WARN node ${process.versions.node} is below the declared engines "${pkg.engines?.node}" — install/load on a dsh host is engine-gated; the desk-level selftest face is still exercised (window 队66 selfcheck node-face tiering).`)
+  }
   console.log(JSON.stringify({
     pillar: 'dependency',
-    node: { have: process.versions.node, need: pkg.engines?.node, pass: inRange(process.versions.node, pkg.engines?.node) },
+    node: {
+      have: process.versions.node,
+      need: pkg.engines?.node,
+      pass: nodeDeclaredOk,
+      hard: false,
+      ...(nodeDeclaredOk ? {} : { note: `below declared engines domain — host-enforced at install/load; desk tool floor ${TOOL_NODE_FLOOR} ${nodeToolFloorOk ? 'met' : 'VIOLATED'}` }),
+    },
+    nodeToolFloor: { need: TOOL_NODE_FLOOR, pass: nodeToolFloorOk, hard: true },
     dsh_cli: { have: dshCli.status === 0 ? dshCli.stdout.trim() : null, need: pkg.engines?.dsh,
       pass: dshCli.status !== 0 ? 'unknown(no dsh CLI on PATH — desk-level dev checkout; not a failure here)' : inRange(dshCli.stdout.trim(), pkg.engines?.dsh) },
     peerDependencies: pkg.peerDependencies ?? {},
-    python: { cmd: python },
+    python: {
+      cmd: python,
+      resolved: pyProbe.resolved?.cmd ?? null,
+      ...(pyProbe.resolved ? {} : { probed: pyProbe.probed }),
+    },
     cryptography: { have: cryptoVer, need: '>=41', face: executorOn ? 'executor(hard)' : 'E-off(soft)',
       pass: cryptoVer ? cmp3(cryptoVer, '41') >= 0 || `below 41: executor face will fail-loud` : (executorOn ? 'missing: executor face will fail-loud (exit 3, no silent downgrade)' : 'absent ok (E-off face is stdlib-only)') },
   }, null, 2))
   let hardFail = 0
-  if (!inRange(process.versions.node, pkg.engines?.node)) hardFail++
+  if (!nodeToolFloorOk) hardFail++
   if (executorOn && cryptoVer && cmp3(cryptoVer, '41') < 0) hardFail++
   return hardFail === 0 ? 0 : 2
 }
@@ -232,10 +320,18 @@ function apply(root, src, { yes = false } = {}) {
     unstashData(stash)
     console.log(`installed: path source ${realSrc} → ${root} (version ${srcPkg.version})`)
   } else {
-    // preview-era honesty: git/npm sources go through the host's plugin manager.
-    console.log('remote source — run the host plugin manager (re-install = upgrade), then re-run:')
-    console.log(`  dsh plugin add ${src}`)
-    console.log('  node plugin/update.mjs plan --root <installed-root>')
+    // Host upgrade contract (v0.2.1-alpha.2 `already-installed`): installing over an
+    // installed package is refused; an upgrade is remove→install in two steps (HMR
+    // stops the bundle's plugins and remaps the new version afresh, no restart).
+    // Recorded command sequence below is a CANDIDATE face (候选态): verbs transcribed
+    // from upstream apps/cli/src/args.ts at 0.3.0-rc.3/master d87fa15 (`dsh plugin
+    // --profile <name> forwards pnpm add/remove`) and the upgrade guide's agent-tool
+    // face (plugin_manager remove_bundle → install_bundle); runtime re-verification
+    // awaits a real host environment — 0 臆断, 候宿主复验.
+    console.log('remote source — recorded host upgrade sequence is remove→install (install-over-installed is refused with already-installed):')
+    console.log(`  1. dsh plugin --profile <profile> remove ${rootPkg.name}      # agent-tool face: plugin_manager remove_bundle`)
+    console.log(`  2. dsh plugin --profile <profile> add ${src}   # agent-tool face: plugin_manager install_bundle`)
+    console.log('  3. node plugin/update.mjs plan --root <installed-root>')
     console.log(`snapshot ${snap} kept for rollback; nothing was written for a remote source.`)
     return 0
   }
