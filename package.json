@@ -66,6 +66,7 @@
     "deposon-quickcheck": "scripts/quickcheck.mjs"
   },
   "scripts": {
+    "prepack": "node scripts/strip_pyc.cjs",
     "quickcheck": "node scripts/quickcheck.mjs",
     "dsh:plan": "node plugin/update.mjs plan",
     "dsh:selfcheck": "node plugin/update.mjs selfcheck",

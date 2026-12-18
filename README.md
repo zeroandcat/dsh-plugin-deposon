@@ -15,6 +15,20 @@
 > byte-recoverable. `package.json` version `0.1.0-preview.16` **0 bump**; **no other
 > file in this repo is touched**; `main` stays at `bdd8884` (0 movement); 0 npm
 > publish, 0 tag (project-owner reserved domain).
+>
+> **2026-12-18 status errata (plugin-line broken-chain audit & repair window,
+> alice seat — append-only note; supersedes the stale faces above where they
+> conflict, which are kept verbatim as their writing-time records)**: npm
+> publish of `0.1.0-preview.16` WAS exercised 2026-12-17 23:05 +08:00
+> (rc=0, dist-tag `latest`, registry dist.shasum `513a2c7b…` [computed];
+> authorization chain = PI 1217 0918 §1.3-12 release-gate exercise under
+> A.33/A.47, 主控验收追认达); release tag `v0.1.0-preview.16` (annotated)
+> created 2026-12-18 anchored at `44879df`; `main` FF-merged to the closeout
+> tip (0 force). The published tarball carries 33 `__pycache__/*.pyc` cache
+> files (registry immutability — face registered in CHANGELOG); prevention
+> fix `scripts/strip_pyc.cjs` (npm `prepack` guard) + a mandatory
+> pack-then-inspect verification face are landed. Full detail: CHANGELOG
+> §0.1.0-preview.16 closeout errata.
 
 ## 1. Project positioning
 
@@ -127,7 +141,8 @@ to PI; reversal right PI).
 
 | Position | Baseline | Where |
 |---|---|---|
-| Published (stable) | tag `v0.1.0-preview.15` → npm face (`main` `7d8ecb1`, pushed 2026-12-08 FF; npm publish gated on PI one-line per C-5/C3) | the plugin repository |
+| Published (stable) | `0.1.0-preview.16` — npm face published 2026-12-17 23:05 +08:00 (dist-tag `latest`, rc=0, 队74 window); release tag `v0.1.0-preview.16` (annotated → peel `44879df`) created 2026-12-18 closeout; tarball carries 33 pyc-cache pollution files (immutable registry face — prevention + verification registered in CHANGELOG) | the plugin repository |
+| Published (stable, superseded register row — kept verbatim as its writing-time record) | tag `v0.1.0-preview.15` → npm face (`main` `7d8ecb1`, pushed 2026-12-08 FF; npm publish gated on PI one-line per C-5/C3) | the plugin repository |
 | Development frontier (candidate) | `0.1.0-preview.16` candidate on branch `alice/phantom-dualbind-20261212`: `96a7a4b` (dual-aspect double-binding generational upgrade) → `c541f93` (line-wide memory→habit word-face rename, PI 1213 10:39:06, 0 bump) → `c632815` (v6-face README overwrite, PI 1213 14:04:09) → this English-primary + v6-section rewrite | local branch, pushed as the candidate branch (0 main movement; `main` stays `bdd8884`); 0 npm publish, 0 tag |
 
 ## 5. Canon note (dual-aspect organs & true double-binding)

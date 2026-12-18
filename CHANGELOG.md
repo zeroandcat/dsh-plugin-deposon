@@ -71,6 +71,62 @@ ledger (0 fabrication; anchors computed before writing).
   `0.1.0-preview.16` candidate; local commit only on the seat branch;
   0 push 0 npm publish 0 tag (PI residual domain, A.4).
 
+- **2026-12-18 release-closeout errata (plugin-line broken-chain audit & repair
+  window, alice seat; append-only errata — the candidate-state statements above
+  are kept verbatim and superseded point-by-point below)**:
+  - **npm publish was exercised** on 2026-12-17 23:05:03 +08:00 (队74 插件线适配＋
+    MCP 乙径迁移＋入仓 push 窗; publish rc=0, `dsh-plugin-deposon@0.1.0-preview.16`,
+    dist-tag `latest`, public access; first attempt auto-refused for the prerelease
+    tag, re-exercised with `--tag latest` per the 12-09 registry precedent).
+    Authorization chain: PI 2026-12-17 09:18 frame §1.3-12 release-gate exercise
+    (「升格权不在我，否则有漏，没适配新版本发版什么？」) under the A.33/A.47
+    提交动作域; 主控验收追认达 (回执_主控_队74验收_20261217). Registry final state
+    re-verified 2026-12-18 [computed]: versions = `0.0.0-stage` / `.15` / `.16`,
+    dist-tags.latest = `.16`, engines node `^24.22.3 || >=26.13.1` +
+    dsh `>=0.1.0 <0.4.0`, dist.shasum `513a2c7b15c7353ef1aa7627c61b6d18a6e8fb7f`.
+  - **Release tag landed**: annotated tag `v0.1.0-preview.16` created 2026-12-18,
+    anchored at `44879df` (source commit of the published tarball's source files;
+    committed 2026-12-17 23:00:46 +08:00, publish 23:05:03) — closes the
+    "each released version corresponds to an annotated git tag" discipline gap
+    (tags had stopped at `v0.1.0-preview.15` while `.16` was already public).
+  - **Published-tarball pyc-pollution face (detected 2026-12-18)**: the published
+    tarball = the 83 source files of this repo tree + **33 `__pycache__/*.pyc`
+    bytecode-cache files** swept in from the publish-time working tree
+    (registry tarball sha1 `513a2c7b15c7353ef1aa7627c61b6d18a6e8fb7f` = 116
+    files vs fresh pack of the `44879df` tree sha1
+    `5dfc44912d268e44c7837d4827685c5d2be4c44a` = 83 files; file-list diff =
+    exactly the 33 pyc entries [computed]). Functionally harmless bytecode
+    caches, but the release is not reproducible from a clean tree. Same-version
+    republish is impossible (registry immutability). Prevention fix landed:
+    `scripts/strip_pyc.cjs` as the npm `prepack` guard + `package.json`
+    `"prepack"` script entry (0 bump). Diagnostics recorded before the fix:
+    (a) `.npmignore`/`.gitignore` patterns are NOT applied to the
+    `package.json` "files" whitelist walk on npm 11.19.0 (planted pyc still
+    packed with an .npmignore present — ignore-files are not a viable guard);
+    (b) the prepack guard was mechanically verified effective before landing:
+    with two pyc caches planted, `npm pack` strips them pre-tarball (packed
+    output carries 0 real `.pyc`; the tree is cleaned as a side effect);
+    (c) belt-and-suspenders verification face registered for any future
+    publish: after `npm pack`, `tar -tzf <tgz> | grep -c '\.pyc$'` must be
+    `0` (plus pack from a pyc-clean tree).
+  - **Registry face registered**: `0.0.0-stage` (published 2026-12-09
+    06:41:20 +08:00) exists on npm without a registration line in this repo —
+    registered here (ledger face; registry entries are immutable).
+  - **Repo closeout**: `main` fast-forward-merged onto the closeout tip
+    (0 force, FF; precedent = the 2026-12-08 preview.15 closeout main-FF
+    norm) so the published source face is reachable from `main`; the lineage
+    register below gains the `.16` published row (earlier rows kept verbatim
+    as candidate-era records).
+  - **Install-face re-verification (队74 追认族⑤ desk half)**: fresh sandbox
+    `npm install dsh-plugin-deposon@0.1.0-preview.16` from the registry on
+    node v24.21.0 — install rc=0 (5 EBADENGINE warnings: desk node is below
+    the declared engines `^24.22.3` install-gate floor; warnings only,
+    engine-strict off, honest note) and `node
+    node_modules/dsh-plugin-deposon/tests/test_plugin_load.mjs` = **rc=0,
+    41/41 PASS** from the installed package (mock Cordis context, gate
+    tool face via python3, ledger round trip incl. phantom limb). The
+    real-host mcpManager runtime face stays machine-conditional (desk ABSENT).
+
 ## 0.1.0-preview.15 (2026-12-08)
 
 - Tag: `v0.1.0-preview.15` (annotated tag object `ca4ac0eca36babb3` → peel
