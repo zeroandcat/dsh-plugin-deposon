@@ -207,7 +207,14 @@ Order source, PI 2026-12-20 10:43:34 frame (unit 9), verbatim:
   plugin line keeps it 「alive」 (exercising, settling, trace-leaving). Not
   substitutes. Open-source criterion carried unchanged: weights + modification
   architecture, usable out of the box = open; a full checkpoint is not
-  open-sourced. 0 SOTA claim.
+  open-sourced. 0 SOTA claim. **Open-source status (2026-12-20, queue 174)**: the
+  model-side pre-modification package is open-sourced at
+  [`zeroandcat/Deposon`](https://github.com/zeroandcat/Deposon) → `habit-cell-deposon/`
+  (CELL-α code, PR_STRC patches, fix195 runner, pre-registration files, two-host
+  probe readings); this plugin repo carries the lineage pointer only (0 package
+  file here, 0 plugin code change). **Verified scope = start-up chain only**; the
+  model-touching ablation / training / full-load / engine / cross-version tokenizer /
+  patch-semantics faces are **not verified** (package README 「未验证项」).
 - **Natural-language ablation (pre-registration first)** — [docs/nl-ablation-prereg.md](docs/nl-ablation-prereg.md)
   pins four kill lines (pinned-face fingerprint conservation / 600 s budget gate /
   value absence / exit-face registration) and four judge points (J1 conservation
@@ -253,6 +260,7 @@ Order source, PI 2026-12-20 10:43:34 frame (unit 9), verbatim:
 | Position | Baseline | Where |
 |---|---|---|
 | Development frontier (candidate) | `0.1.0-preview.17` — natural-language ablation face + seven-line form landing + habit-cell-deposon lineage note; pushed to `main` FF (0 force); 0 npm publish, 0 tag | this repository |
+| Related release (model-side line, pointer) | `habit-cell-deposon` pre-modification package open-sourced 2026-12-20 (queue 174) — verified scope = start-up chain only, effect faces not verified; 0 npm publish, 0 tag, 0 plugin code change | `zeroandcat/Deposon` (main) `habit-cell-deposon/` |
 
 ---
 

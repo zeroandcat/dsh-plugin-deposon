@@ -91,7 +91,7 @@ PI 2026-12-13 10:39:06 帧 verbatim（帧存件 sha256_16 `871ff5edf1285aca`〔�
 ——本节承「插件…依近几天的新思路更新与自然语言消融验证」分句（append-only 增补；上文各节保留为其写作时记录）。
 
 - **七线形制落位（插件线行）**——[docs/alignment-map.md](docs/alignment-map.md) 新增插件线映射行·逐行转录自主题窗映射记录（队155 K1·sha256_16 `94a91b8af2afec7c`）：工具≠结算面；存储与结算分界；MCP 工具面＋gates 门族；alignment-map 扩展径。0 仅提示词注入落位——行落稿面锚形与工具/门族标识形、判据形。
-- **谱系命名（设计态）**：模型侧魔改线（CELL 设计·队147 K1 `cf4aca333089bf6e`）工作名 **`habit-cell-deposon`**（habit 层细胞化·承 `habit-herald-deposon` 转承·候选态·PI 追认由队168 K1 承录）。分工：魔改线动「存在」（河床内在化于模型）；本插件线让它「活着」（行使·结算·留痕）。两者不互代。开源判据不变：权重文件＋魔改架构·开箱即用＝开源；完整 ckpt 不开源。0 自称 SOTA。
+- **谱系命名（设计态）**：模型侧魔改线（CELL 设计·队147 K1 `cf4aca333089bf6e`）工作名 **`habit-cell-deposon`**（habit 层细胞化·承 `habit-herald-deposon` 转承·候选态·PI 追认由队168 K1 承录）。分工：魔改线动「存在」（河床内在化于模型）；本插件线让它「活着」（行使·结算·留痕）。两者不互代。开源判据不变：权重文件＋魔改架构·开箱即用＝开源；完整 ckpt 不开源。0 自称 SOTA。**开源态（2026-12-20·队174）**：模型侧预魔改包已开源于 [`zeroandcat/Deposon`](https://github.com/zeroandcat/Deposon) → `habit-cell-deposon/`（CELL-α 代码·PR_STRC patch·fix195 runner·预注册件·两机探针读数）；本插件仓仅承谱系指针（本仓 0 包件·0 插件代码改动）。**已验证范围＝仅启动链**；实触模型本体消融／训练／全量加载／引擎实启／跨版本分词探针／patch 语义＝**未验证**（包 README「未验证项」）。
 - **自然语言消融（预注册先行）**——[docs/nl-ablation-prereg.md](docs/nl-ablation-prereg.md) 先于首跑钉死判死线四项（钉定面指纹守恒／600 s 预算闸／值面缺位／出口登记）与判点四项（J1 守恒核·J2 结算面活·J3 提示行内容不变性·J4 确定性）。运行器 `mcp/nl_ablation.py`：同一 500 步操作迹 × 三条自然语言提示行（`PL_ON`/`PL_IRR`/`PL_SHUF`·正式环预注册包逐字节副本）× 两臂——**off**（无插件：追加式·全量读回·`D ≡ 0`·无守恒核）与 **on**（插件账本：门＋耗散＋自解结算）——每格两跑。`python3 mcp/nl_ablation.py --json`/`--check`；回归面接入 `node scripts/quickcheck.mjs`（17 步）。窗内运行（本地 CPU·≈29 s）：判定 `SELF-CONSISTENT`·cells digest `15d1f59343c30a41`·冻结于 `mocks/nl_ablation_frozen.json`。读数原样（登记·不解释）：**off**＝117 行永在场·356 次读渲染 11,931 行/≈0.92 M 字符·`D = 0`·守恒核 `ABSENT`；**on**＝48 行在场＋96 幻肢·渲染 1,573 行/≈0.12 M 字符·`D = 113,440`·`E⁰ = 316,800`·`util_A = 0.788`·369 次操作后守恒核 `SELF-CONSISTENT`·13 个结算 epoch；三条提示行记账面逐位同（J3）·两跑逐字节复现（J4）。一条如实代价行：特定键命中 93/169（on）对 103/169（off）——门以部分特定键召回换有界活池。读数包在项目工作区（artifacts 政策·指针见窗回执）。**范围注**：本消融系提示行**内容**的账本级消融；LLM 在信念块开/关下是否结算不同＝登记为条件项（需模型主机）·未跑。
 - **dsh 适配门（发布前置）**——上游 `latest` = `0.3.0-rc.4`（2026-12-20 核）。源级对读该头：`ctx.mcpManager.register(serverName, entry)`、`ToolDefinition`（`output`＋`execute(args, exec)`＋`timeoutMs`）、`CommandDefinition`（`name`/`description`/`handler`）、`ctx.systemPrompt.section`/`.context`、Standard-Schema `Config`、`ctx.effect` 全在·形不变；`engines.dsh` `>=0.1.0 <0.4.0` 按 dsh 自身判定（`includePrerelease: true`）覆盖 `0.3.0-rc.4`。仅案头级：rc.4 主机实载本窗未行使（本地 node 24.21.0 低于上游 `^24.22.3` 线）→ **npm publish 不发**·列为主机条件项；0 tag。
 - **账面 0 变**：`thermo_core.py`、`mcp_server.py`、`plugin/index.js`、信念块文本与门算术逐字节未触。
@@ -101,6 +101,7 @@ PI 2026-12-13 10:39:06 帧 verbatim（帧存件 sha256_16 `871ff5edf1285aca`〔�
 | 位 | 基线 | 位置 |
 |---|---|---|
 | 开发前沿（candidate） | `0.1.0-preview.17`——自然语言消融面＋七线形制落位＋habit-cell-deposon 谱系注；`main` FF 推送（0 force）；0 npm publish 0 tag | 本仓 |
+| 关联发布（模型侧线·指针） | `habit-cell-deposon` 预魔改包 2026-12-20 开源（队174）——已验证范围＝仅启动链·效果面未验证；0 npm publish·0 tag·0 插件代码改动 | `zeroandcat/Deposon`（main）`habit-cell-deposon/` |
 
 ---
 
