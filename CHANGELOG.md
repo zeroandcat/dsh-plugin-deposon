@@ -58,6 +58,32 @@ ledger (0 fabrication; anchors computed before writing).
 - Version bump per the single-source discipline (`package.json`
   `0.1.0-preview.16` → `0.1.0-preview.17`).
 - Push to `main` FF (0 force); 0 npm publish, 0 tag.
+- **[修正·队192 实载核窗 2026-12-21]** `plugin/update.mjs` engines caret parser
+  read `m[2]` (a stale capture index; the caret regex has one group), so the
+  caret base parsed as `0.0.0` and every caret atom evaluated false — `apply`
+  refused every node version, compliant ones included, under engines
+  `^24.22.3 || >=26.13.1`. Fix: read `m[1]`; comparison atoms untouched.
+  Cross-checked against npm's bundled `semver` (33 cases, 0 mismatch after the
+  fix, 3 before). The team-170 「基线同败同因 = local node below engines」
+  attribution is thereby corrected: the refusal was this parser bug (a compliant
+  host would have been refused too). `tests/test_update_path.mjs` on node
+  v24.24.0: 4 sandbox items fail before the fix → ALL PASS after.
+- **[增注·队192 2026-12-21]** `docs/alignment-map.md` +31 lines (append-only):
+  「游击」 theme plugin-line rows transcribed verbatim from the team-200 K1
+  §6.6 / §6.8 (sha256_16 `f5a8bb8564767ece` / 214 lines; prompt-line drafts are
+  seat-side candidates; interpretation stays with PI). 「伪学」 1 / 「游击」 0 → 1 / 1.
+- **[rc.4 real-host load, 队192 2026-12-21 — NOT reached]** On a real dsh
+  `0.3.0-rc.4` host (isolated Node v24.24.0, isolated `DSH_HOME`): `dsh plugin
+  add <path>` rc=0 (installable) and `--dump-config` composes the entry + config
+  (recognized), but booting the profile fails at mount: `apply` throws
+  `cannot get property "commands" without inject` (`plugin/index.js` L235 via
+  L691). rc.4 cordis requires services to be reached through an injected child
+  fiber (`ctx.inject(['commands'], (c) => …)`) or a declared `inject`; the
+  plugin's optional-access pattern (`ctx?.commands`) throws under the rc.4
+  context proxy. A probe plugin on the same host confirmed the child-fiber
+  pattern works for `commands` and `systemPrompt` (the base profile carries no
+  `mcpManager` service). Publish stays withheld (0 publish, 0 tag); the inject
+  adaptation is the next plugin-line step.
 
 ## 0.1.0-preview.16 (2026-12-12, candidate — local commit only, push/publish await PI)
 

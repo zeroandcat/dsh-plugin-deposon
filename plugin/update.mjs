@@ -69,8 +69,14 @@ const rangeAtom = (ver, atom) => {
   if (m) { const c = cmp3(ver, m[2]); return m[1] === '>' ? c > 0 : c < 0 }
   m = atom.match(/^[~^]\s*(.+)$/)
   if (m) {
-    const base = semver(m[2])
-    const ge = cmp3(ver, m[2]) >= 0
+    // [修正·队192 实载核窗 2026-12-21] caret regex has ONE capture group; the
+    // 队66 extension read `m[2]` (stale index from the comparison regexes) →
+    // base parsed as 0.0.0 → every caret atom evaluated false, so `apply` refused
+    // every node version (incl. compliant ones) under engines `^24.22.3 || …`.
+    // Fix = read m[1]; cross-checked case-by-case against npm's bundled semver
+    // (33 cases, 0 mismatch) in the 队192 evidence; comparison atoms untouched.
+    const base = semver(m[1])
+    const ge = cmp3(ver, m[1]) >= 0
     const up = [base[0] + 1, 0, 0]
     const A = semver(ver)
     let cu = 0

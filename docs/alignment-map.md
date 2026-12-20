@@ -71,3 +71,34 @@ internalised in the model); this plugin line keeps it 「alive」 (the exercisin
 settling, trace-leaving body). They are not substitutes. The natural-language
 ablation face (`docs/nl-ablation-prereg.md`, `mcp/nl_ablation.py`) is the first
 measurement of that division inside this repo.
+
+## Seven-line form landing — plugin-line rows (游击 theme, 队200 window, 2026-12-21)
+
+Source: the seven-line mapping record of the theme window 「游击」 (队200 K1,
+`handover/查理_队200_主题游击窗_20261221.md`, sha256_16 `f5a8bb8564767ece` / 214
+lines, §6.6 plugin-line row + §6.8 matrix plugin-line column). The prompt-line
+drafts in that record are seat-side self-drafted **candidates** (文本拟制权席侧
+〔A.47〕·候选态·0 自荐定稿·0 入 canon); the elements below are transcribed
+verbatim from that record. 0 re-interpretation: theme-word and prompt-line
+interpretation stay with PI; this section carries the mapping rows only.
+
+### 队200 K1 §6.6 插件线（参数/标识形＋判据形＋稿面锚形）— transcribed verbatim
+
+本体承载位＝plugin/index.js `8e282e39ed0f455a`/778（MCP 工具面 deposon_habit_write/read·deposon_thermo_audit/settle·gates 门族）＋package.json `4c3b2f1ed3e02bd0`/78（现值）＋docs/alignment-map.md `68bfa34901617461`/73（映射承载文档·现值）。游击对位行＝结算口＝「据结算不据阵地」本体承载位（工具在册·每次行使＝散射事件入守恒账本·队95 §四 承引）；alignment-map＝七线映射文档承载面（扩注候选位·0 预写）。红线＝映射落文档/配置面非提示词注入·账本数据 0 触·本件 0 触插件仓。
+
+### 队200 K1 §6.8 十六字诀四拍×七线映射矩阵 — plugin-line column (transcribed verbatim)
+
+| 四拍（PI 原文 0 改） | 插件线（队200 §6.8 列·逐字转录） |
+|---|---|
+| 敌进我退 | — |
+| 敌驻我扰 | 结算口持续行使 |
+| 敌疲我打 | — |
+| 敌退我追 | alignment-map 扩注候选 |
+| 纵横博弈（词面承） | — |
+
+Landing note (append-only; the sections above are untouched): the 「敌退我追」
+row's 扩注候选 (alignment-map extension candidate) is landed here as this very
+section by window 队192 (alice seat, 2026-12-21; supply note of the 队202
+acceptance round: 「伪学」 1 载 / 「游击」 0 载 → now 1 载 each). Fingerprint
+values quoted inside the transcribed rows are the 队200 record's own values at
+that time (0 re-anchored here).
