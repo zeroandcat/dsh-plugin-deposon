@@ -186,6 +186,74 @@ readme-face carrier for the rename order (PI 2026-12-13 14:04:09 + 20:00:30 orde
 - **Credentials**: none in-repo, ever; environment/secret-store only.
 - **License**: MIT (Apache-2.0 kept as a recorded fallback option).
 
+## 8. Recent-ideas update — natural-language ablation face (队170 window, 2026-12-20; `0.1.0-preview.17` candidate)
+
+Order source, PI 2026-12-20 10:43:34 frame (unit 9), verbatim:
+「***可以准备新版arxiv论文了，需要看看有无分词器漂移，此外插件也可依近几天的新思路更新与自然语言消融验证***」
+— this section carries the 「插件…依近几天的新思路更新与自然语言消融验证」 clause
+(append-only addendum; the sections above are kept as their writing-time records).
+
+- **Seven-line form landing (plugin-line rows)** — [docs/alignment-map.md](docs/alignment-map.md)
+  now carries the plugin-line mapping rows transcribed from the theme-window
+  mapping record (队155 K1, sha256_16 `94a91b8af2afec7c`): tools ≠ settlement face;
+  storage vs settlement boundary; MCP tool surface + gate family; the
+  alignment-map extension path. 0 prompt-injection-only landing; the rows land as
+  doc anchors and as the tool / gate identifier and criterion faces.
+- **Lineage naming (design-state)**: the model-side modification line (CELL
+  design, 队147 K1 `cf4aca333089bf6e`) carries the working name **`habit-cell-deposon`**
+  (habit layer made cellular; carried from `habit-herald-deposon`; candidate
+  state, PI ratification recorded by 队168 K1). Division of labour: the
+  modification line moves 「存在」 (the riverbed internalised in the model); this
+  plugin line keeps it 「alive」 (exercising, settling, trace-leaving). Not
+  substitutes. Open-source criterion carried unchanged: weights + modification
+  architecture, usable out of the box = open; a full checkpoint is not
+  open-sourced. 0 SOTA claim.
+- **Natural-language ablation (pre-registration first)** — [docs/nl-ablation-prereg.md](docs/nl-ablation-prereg.md)
+  pins four kill lines (pinned-face fingerprint conservation / 600 s budget gate /
+  value absence / exit-face registration) and four judge points (J1 conservation
+  core · J2 settlement alive · J3 prompt-line content invariance · J4
+  determinism) **before** the first run. Runner `mcp/nl_ablation.py`: the same
+  500-op trace × three natural-language prompt lines (`PL_ON` / `PL_IRR` /
+  `PL_SHUF`, byte-identical copy of the formal-ring pre-registration package) ×
+  two arms — **off** (no plugin: append-only, full read-back, `D ≡ 0`, no
+  conservation core) and **on** (plugin ledger: gate + dissipation +
+  self-settling) — each cell run twice. `python3 mcp/nl_ablation.py --json` /
+  `--check`; regression face wired into `node scripts/quickcheck.mjs` (17 steps).
+  Window run (local CPU, ≈ 29 s): verdict `SELF-CONSISTENT`, cells digest
+  `15d1f59343c30a41`, frozen in `mocks/nl_ablation_frozen.json`. Headline
+  readout (as registered, not interpreted): **off** = 117 live rows forever,
+  11,931 rows / ≈0.92 M chars rendered over 356 reads, `D = 0`, conservation
+  core `ABSENT`; **on** = 48 live rows + 96 phantoms, 1,573 rows / ≈0.12 M chars
+  rendered, `D = 113,440`, `E⁰ = 316,800`, `util_A = 0.788`, conservation core
+  `SELF-CONSISTENT` over 369 post-operation checks, 13 settlement epochs;
+  the three prompt lines give identical accounting faces (J3) and both runs
+  reproduce byte-identically (J4). One honest cost line: specific-key hits read
+  back 93/169 (on) vs 103/169 (off) — the gate trades some specific-key recall
+  for a bounded living pool. Readings package lives in the project workspace
+  (artifacts policy; pointer in the window receipt). **Scope note**: this is a
+  ledger-level ablation of prompt-line *content*; whether an LLM settles
+  differently with the belief block on is a registered condition (needs a model
+  host), not run.
+- **dsh adaptation gate (publish precondition)** — upstream `latest` =
+  `0.3.0-rc.4` (2026-12-20 check). Source-level audit against that head:
+  `ctx.mcpManager.register(serverName, entry)`, `ToolDefinition` (`output` +
+  `execute(args, exec)` + `timeoutMs`), `CommandDefinition` (`name` /
+  `description` / `handler`), `ctx.systemPrompt.section` / `.context`,
+  Standard-Schema `Config`, `ctx.effect` — all present, shapes unchanged;
+  `engines.dsh` `>=0.1.0 <0.4.0` covers `0.3.0-rc.4` under dsh's own
+  evaluation (`includePrerelease: true`). Desk-level only: a real-host load on
+  an rc.4 host was not exercised in this window (local node 24.21.0 is below
+  the upstream `^24.22.3` line) → **npm publish withheld**, listed as a host
+  condition; 0 tag.
+- **0 ledger-face changes**: `thermo_core.py`, `mcp_server.py`, `plugin/index.js`,
+  the belief-block texts and the gate arithmetic are byte-untouched.
+
+### Lineage register — addendum row (append-only)
+
+| Position | Baseline | Where |
+|---|---|---|
+| Development frontier (candidate) | `0.1.0-preview.17` — natural-language ablation face + seven-line form landing + habit-cell-deposon lineage note; pushed to `main` FF (0 force); 0 npm publish, 0 tag | this repository |
+
 ---
 
 *This README pair was rewritten English-primary with a dedicated deposon-v6 section

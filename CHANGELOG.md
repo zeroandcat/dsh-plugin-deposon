@@ -6,6 +6,59 @@ an annotated git tag; tag→commit peel anchors are listed per entry. Lineage
 facts below are transcribed from the repository history and the project
 ledger (0 fabrication; anchors computed before writing).
 
+## 0.1.0-preview.17 (2026-12-20, candidate — local commit + push to `main`; 0 npm publish, 0 tag)
+
+- **Natural-language ablation face (plugin on/off)** — PI 2026-12-20 10:43:34
+  frame (unit 9) verbatim: 「此外插件也可依近几天的新思路更新与自然语言消融验证」
+  (the 「自然语言消融验证」 clause; team-170 window, alice seat).
+  Pre-registration first: `docs/nl-ablation-prereg.md` (pinned before the first
+  run; four pinned kill lines in the QMC2 formal-ring form: pinned-face
+  fingerprint conservation / 600 s budget gate / value absence / exit-face
+  registration; judge points J1 conservation core, J2 settlement alive, J3
+  prompt-line content invariance, J4 determinism).
+- `mcp/nl_ablation.py` (new): same deterministic 500-op trace × the same three
+  natural-language prompt lines (`PL_ON` / `PL_IRR` / `PL_SHUF`, byte-identical
+  copy `mocks/nl_ablation_prompt_lines.json` of the formal-ring pre-registration
+  `prompt_lines.json`, sha256_16 `d67f11cf62235c5e`) × two arms — `off` (no
+  plugin: pre-change append-only semantics, full prefix read-back, `D ≡ 0`,
+  conservation core `ABSENT` by construction) and `on` (plugin: `thermo_core`
+  ledger, gate + dissipation + self-settling) — each cell run twice. Pure CPU,
+  0 network, 0 credentials, temporary ledgers discarded. Verdict in the window
+  run: `SELF-CONSISTENT`, cells digest `15d1f59343c30a41`, wall ≈ 29 s.
+  Readings package stays outside the repo (artifacts policy; pointer in the
+  window receipt). Honest scope note: ledger-level content ablation; the
+  model-in-the-loop arm (an LLM with the belief block on) is a registered
+  condition, not run.
+- `mocks/nl_ablation_frozen.json` (new) + `mcp/nl_ablation.py --check`: frozen
+  regression face (digest drift → exit 1), wired into `scripts/quickcheck.mjs`
+  (16 → 17 steps). `npm run nl:ablation` / `nl:ablation:check` script faces.
+- **[修正] (self-diagnosis, append-only)**: the first run exposed a
+  display-only defect in the runner's non-JSON print line (`on` cells printed
+  `D=None`; the value lives under `thermo.D`). Fixed; cells digest reproduced
+  identically (`15d1f59343c30a41`). Runner sha256_16 `8f12bb89704be850` →
+  `a192730dd3e15191`; §7 of the pre-registration carries the note.
+- **0 ledger-face changes**: `mcp/thermo_core.py` (`c6cca72307528988`),
+  `mcp/mcp_server.py`, `plugin/index.js`, the belief block texts and all gate
+  arithmetic are byte-untouched — this increment adds a measurement face, not an
+  account face.
+- **Adaptation gate (dsh release check, 2026-12-20)**: upstream `latest` =
+  `0.3.0-rc.4` (npm dist-tag; tag `dsh-v0.3.0-rc.4`, master head `9e7a095`).
+  Source-level audit against that head: `ctx.mcpManager.register(serverName,
+  entry)` (stdio entry, `toolLoading`, `toolCallTimeoutMs`), `ToolDefinition`
+  (`output.schema` + `output.render` + `execute(args, exec)` + `timeoutMs`),
+  `CommandDefinition` (`name` / `description` / `handler` → `CommandResult`),
+  `ctx.systemPrompt.section` / `.context` (`order` / `interpolate` /
+  `required`), Standard-Schema `Config` (`~standard` v1) and `ctx.effect` are
+  all present and unchanged in shape. `engines.dsh` `>=0.1.0 <0.4.0` covers
+  `0.3.0-rc.4` under dsh's own evaluation (`semver.satisfies` with
+  `includePrerelease: true`, `plugin-compatibility.ts`). Desk-level only: a
+  real-host load on an rc.4 host was **not** exercised in this window (local
+  node 24.21.0 is below the upstream `^24.22.3` engines line); publish stays
+  withheld and is listed as a host condition.
+- Version bump per the single-source discipline (`package.json`
+  `0.1.0-preview.16` → `0.1.0-preview.17`).
+- Push to `main` FF (0 force); 0 npm publish, 0 tag.
+
 ## 0.1.0-preview.16 (2026-12-12, candidate — local commit only, push/publish await PI)
 
 - **Phantom-limb generational upgrade per the dual-aspect (micro/macro)

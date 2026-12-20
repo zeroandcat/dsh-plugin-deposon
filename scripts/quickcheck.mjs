@@ -30,6 +30,7 @@ const steps = [
   ["ledger dual-implementation cross-check", PY, ["mcp/ledger_crosscheck.py"], false, { DEPOSON_EXECUTOR: "0" }],  // E-off pin (frozen-era file; corrupt-row test raises LedgerInconsistent, not ExecutorBreach)
   ["thermo ledger Lean<->Python cross-check (preview.10)", PY, ["mcp/thermo_crosscheck.py"]],
   ["thermo before/after frozen readings (preview.10, --check)", PY, ["mcp/thermo_demo.py", "--check"], true],
+  ["natural-language ablation on/off frozen readings (preview.17, --check)", PY, ["mcp/nl_ablation.py", "--check"], true],
   ["DeposonThermo.lean axiom audit (static; compiles if lean on PATH)", PY, ["harness/lean_axiom_audit.py"], true],
   ["dsh plugin load smoke (mock Cordis context; thermo face round trip)", process.execPath, ["tests/test_plugin_load.mjs"]],
 ];

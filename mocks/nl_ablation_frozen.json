@@ -1,0 +1,10 @@
+{
+  "cells_digest": "15d1f59343c30a41",
+  "verdict": "SELF-CONSISTENT",
+  "ops": 500,
+  "seed": 20261220,
+  "settle_every": 40,
+  "prompt_lines_sha16": "d67f11cf62235c5e",
+  "runner_sha16": "a192730dd3e15191",
+  "frozen_note": "team-170 window; digest of cells (run1 readings per cell) for nl_ablation.py --check"
+}

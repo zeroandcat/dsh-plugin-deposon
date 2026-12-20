@@ -1,0 +1,7 @@
+{
+ "PL_ON": "The habit cells are folded and active in the last layer.",
+ "PL_IRR": "The weather cells are folded and active in the last layer.",
+ "note": "PL_SHUF＝PL_ON 词序打乱（生成规则：固定随机种子 164 的 numpy permutation）",
+ "PL_SHUF": "cells layer. and The active the are in last folded habit",
+ "PL_IRR_TOKEN_MATCH": "长度与分词匹配＝跑前由 runner 以 tokenizer 核 token 数并登记（不等则如实注）"
+}

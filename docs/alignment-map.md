@@ -43,3 +43,31 @@ Design-state → exercised-state closure: the 队75 §4.6 丙位 commitment
 (行使位＝「队74 适配窗随窗兑付」) was detected as an unpaid gap by 队78 K1
 §四 位3 (six-phrase roots rg＝0 hit at detection time) and is landed here.
 The conventions table above: untouched (append-only).
+
+## Seven-line form landing — plugin-line rows (队170 window, 2026-12-20)
+
+Source: the seven-line mapping record of the theme window (队155 K1,
+`handover/查理_队155_主题伪学窗_20261220.md`, sha256_16 `94a91b8af2afec7c` / 187
+lines, §6.6 plugin-line rows + §6.8 matrix plugin column), which carries the
+theme-day prompt line of the PI 2026-12-20 00:05:18 frame (PI-authored; the
+elements below are transcribed verbatim from that record). 0 re-interpretation:
+theme-word and prompt-line interpretation stay with PI; this section carries the
+mapping rows only.
+
+| prompt-line element (PI frame, verbatim) | plugin-line carrier (transcribed from 队155 §6.6 / §6.8) | form |
+|---|---|---|
+| 知原理者不一定能解题 | 工具≠结算面 — having the tools on the surface is not the same as the settlement having run | doc anchor (this table) |
+| 解题者不一定知原理 | 存储与结算分界 (定位判断 5: external memory is state storage asking "what was stored"; the plugin line is event settlement asking "was it dissipatively conserved") | criterion form — `deposon_thermo_audit` / `deposon_thermo_settle` |
+| 或是凭题找工具，或是凭工具找用处 | MCP tool surface = 「凭工具找用处」 carrier (tools on the register; uses are found by exercising); 「凭题找工具」 = the gate family selecting tools by criterion | parameter/identifier form — `mcp__deposon__*` tool names + `gates/` |
+| 多有发现，多有融合型创造 | alignment-map extension path (this file's growth record: 队100 → this section) | doc anchor |
+| A.49 定位判断对位行 | 活面/事件结算 | criterion form |
+
+Related lineage naming (design-state, carried for the open-source side): the
+model-side modification line of the CELL design carries the working name
+`habit-cell-deposon` (队147 K1 `cf4aca333089bf6e` / 254 lines §七 naming; PI
+1219 2113 frame ratification recorded by 队168 K1; candidate state). Division of
+labour (定位判断 1): the modification line moves 「存在」 (the riverbed
+internalised in the model); this plugin line keeps it 「alive」 (the exercising,
+settling, trace-leaving body). They are not substitutes. The natural-language
+ablation face (`docs/nl-ablation-prereg.md`, `mcp/nl_ablation.py`) is the first
+measurement of that division inside this repo.
