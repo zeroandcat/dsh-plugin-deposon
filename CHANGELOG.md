@@ -125,6 +125,21 @@ ledger (0 fabrication; anchors computed before writing).
   same value; 0 retry after AUTHFAIL per discipline); npm registry facts
   above stand on their own. Clearing = PI issues a new PAT frame; the push
   (tag + this commit + the main-repo mirror) re-enters from there.
+- **[修正·队235 2026-12-21 21:57] git push reached — the "PAT invalid" reading
+  is void.** Team-235 carrier-correction window (alice seat): the team-216 push
+  failure was caused by the credential carrier handing git an **empty password**
+  (`printf` format defect; reproduced with a fake value on both team-216 carrier
+  forms), not by PAT expiry. `api.github.com/user` probe with the same frame
+  value (one attempt): HTTP 200. Corrected carrier = git-credential helper
+  (`username=x-access-token` + `password=<env>` via a single `%s\n` format; an
+  empty env fails loud; fake-value dry-check: password line non-empty).
+  Pushed 2026-12-21 21:57:33 +08:00 (`--atomic`): `16c4e3b..e09c3b6 main -> main`
+  + `[new tag] v0.1.0-preview.18` (peels to `16c4e3b` = the published tree);
+  remote verified by `ls-remote` (remote main = `e09c3b6`, tag object
+  `2e37f97a130ee54f`); the main-repo mirror `372278e..4fce232` was pushed at
+  21:57:51. 0 code change; this docs commit follows the tag (the tag stays on
+  the exact published tree). The team-216 request for a new PAT frame is
+  withdrawn ([修正]).
 
 ## 0.1.0-preview.17 (2026-12-20, candidate — local commit + push to `main`; 0 npm publish, 0 tag)
 
