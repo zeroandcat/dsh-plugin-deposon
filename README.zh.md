@@ -63,6 +63,7 @@ v5 版本谱系面＝**rev4.18 FREEZE v15＋0.6B/4B 实验链＋v3 域＋四主�
 | 发布版（稳定） | tag `v0.1.0-preview.15` → npm 面（`main` `7d8ecb1`·2026-12-08 FF 推送；npm publish 门控候 PI 一行·C-5/C3 口径） | 插件仓 |
 | 开发前沿（candidate） | `0.1.0-preview.16` candidate·分支 `alice/phantom-dualbind-20261212`：`96a7a4b`（幻肢双面双绑代际升级）→ `c541f93`（全线 memory→habit 词面改名·PI 1213 10:39:06·0 bump）→ `c632815`（v6 面 README 覆盖·PI 1213 14:04:09）→ 本次英文为主＋v6 节改写 | 本地分支·已以候选分支名推远端（`main` 0 动·恒守 `bdd8884`）；0 npm publish 0 tag |
 | 候选（rc.4 主机实载达·[修正] 初稿写「发布版」） | `0.1.0-preview.18` — rc.4 Cordis 注入适配（队209 窗·2026-12-21）：各服务面一律经 `ctx.inject([name], …)` 子纤维注册；真实 dsh `0.3.0-rc.4` 主机 base／headless／web 三档 boot 0 插件报错（web 档 mcpManager 面激活·`mcp__deposon__*` 工具宿主挂载）；内含 preview.17 候选内容（已被取代·从未发布）；npm publish 未达（注册面 EOTP/2FA 闸·0 tag·发布提交 `ffd1f44`·CHANGELOG [修正] bullet） | 插件仓 |
+| 发布版（[修正·队216 2026-12-21] 上行「候选」→「发布版」） | `0.1.0-preview.18` — npm 已发布 2026-12-21 17:41:41 +08:00（自净树 `16c4e3b`·rc=0·`--tag latest`＝仓惯例；注册面 `latest = 0.1.0-preview.18`·shasum `6d170b2605e2f7afb6bad707da076cbdb40e1c95`·88 件）；清门＝PI 2026-12-21 12:31:22 帧；注释 tag `v0.1.0-preview.18` 锚 `16c4e3b` 本地已建——**tag/提交推送未达**（GitHub PAT 17:43–17:45 被拒·候新 PAT 帧） | 插件仓 |
 
 ## 5. 守正注（双象器官·真双绑）
 

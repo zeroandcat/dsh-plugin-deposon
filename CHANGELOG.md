@@ -6,7 +6,7 @@ an annotated git tag; tag→commit peel anchors are listed per entry. Lineage
 facts below are transcribed from the repository history and the project
 ledger (0 fabrication; anchors computed before writing).
 
-## 0.1.0-preview.18 (2026-12-21, **candidate — npm publish NOT reached** ([修正] first writing said "published"; registry EOTP/2FA gate, see the [修正] bullet at the end of this section); first real-host-verified build; team-209 window)
+## 0.1.0-preview.18 (2026-12-21, **published 2026-12-21 17:41:41 +08:00, dist-tag `latest`** ([修正·队216 12-21 17:4x] this heading first said "published", then "candidate — npm publish NOT reached" after the EOTP stop ([修正] bullet below); the gate was cleared by PI (2026-12-21 12:31:22 frame) and the same tree `16c4e3b` was published in the team-216 re-entry window — see the [修正·队216] bullet at the end of this section); first real-host-verified build; team-209 window)
 
 - **rc.4 Cordis inject adaptation ([适配] window 队209, alice seat)** — order
   source: 主控 队192 acceptance receipt §二–§四 (rc.4 real-host mount NOT
@@ -98,6 +98,33 @@ ledger (0 fabrication; anchors computed before writing).
   the release is re-entered from there with the same commit + this CHANGELOG.
   Tarball facts of the attempted publish (npm notice): 88 files, 359.9 kB,
   shasum `13d8d8f0c8adc7b12acb57230c4abbeb346214ef`.
+- **[修正·队216 2026-12-21 17:4x] published — gate cleared, same-tree re-entry.**
+  Gate cleared by PI (2026-12-21 12:31:22 frame: new npm token bypasses 2FA;
+  `npm whoami` rc=0 as `zeroandcat` on the first and only attempt). Published
+  from the clean tree at `16c4e3b` (HEAD, 0 dirty file) with
+  `npm publish --tag latest` (dist-tag `latest` = the repository convention
+  carried from preview.16; npm 11 prerelease `--tag` policy): rc=0 at
+  2026-12-21 17:41:41 +08:00. Registry facts re-computed before writing
+  (`npm view`, 17:43:36–37 +08:00, after the registry propagation delay of
+  ~1.5 min): versions `0.0.0-stage / 0.1.0-preview.15 / 0.1.0-preview.16 /
+  0.1.0-preview.18`, dist-tag `latest = 0.1.0-preview.18`,
+  `time.modified 2026-12-21T09:43:00.711Z`, dist.shasum
+  `6d170b2605e2f7afb6bad707da076cbdb40e1c95`, dist.fileCount 88,
+  dist.unpackedSize 1,080,761 B (identical to the publish output and the
+  pre-publish dry-run; 0 pyc — prepack strip removed 6 `__pycache__` entries).
+  Note: the tarball differs from the team-209 attempted tarball
+  (`13d8d8f0…`, from `ffd1f44`) because this publish carried the
+  `16c4e3b` README/README.zh [修正] wording; CHANGELOG is not in the
+  `files` allow-list, so this bullet is not inside the tarball.
+  Annotated tag `v0.1.0-preview.18` created on `16c4e3b` = the published tree
+  (this docs commit comes after the tag, keeping the tag on the exact
+  published tree). **Git push of the tag and of this commit: NOT reached** —
+  the frame-store GitHub PAT (PI 1221 0002 frame, the only PAT form in the
+  frame-store files, last verified push 2026-12-21 15:57) is rejected by
+  GitHub with "Invalid username or token" at 17:43–17:45 (two carriers =
+  same value; 0 retry after AUTHFAIL per discipline); npm registry facts
+  above stand on their own. Clearing = PI issues a new PAT frame; the push
+  (tag + this commit + the main-repo mirror) re-enters from there.
 
 ## 0.1.0-preview.17 (2026-12-20, candidate — local commit + push to `main`; 0 npm publish, 0 tag)
 
