@@ -12,6 +12,10 @@
 // stdio JSON-RPC client: tools/list parity against the documented face, a real
 // ledger round trip (write -> read -> audit -> settle close -> phantom limb), and
 // the isError fail-loud face.
+// rc.4 inject contract (window 队209): Cordis resolves a service property only inside
+// a fiber that declares it. The mock carries a strict `inject(deps, cb)`: the child
+// context exposes exactly `deps` and throws the cordis access error on any other
+// service read, so an un-injected service access fails this test instead of the host.
 import { spawn } from 'node:child_process'
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs'
 import os from 'node:os'
@@ -58,6 +62,12 @@ const mcpServers = []
 const sections = []
 const contexts = []
 const effectDisposers = []
+// rc.4 inject-contract bookkeeping: every child fiber opened by the plugin, and the
+// labelled effects they own (kept apart from the watcher's unlabelled disposer so the
+// disposer-count assertion below stays exact).
+const injectCalls = []
+const labelledEffects = []
+const SERVICES = ['commands', 'tools', 'mcpManager', 'systemPrompt', 'command']
 const mockCtx = {
   // 0.2+ CommandsRuntime (primary path)
   commands: { register: (def) => commandDefs.push(def) },
@@ -85,6 +95,28 @@ const mockCtx = {
   systemPrompt: {
     section: (s) => sections.push(s),
     context: (c) => contexts.push(c),
+  },
+  // rc.4 cordis `ctx.inject(deps, cb)`: the child context resolves exactly `deps`;
+  // every other service read throws the cordis access error (ReflectService.handler).
+  inject: (deps, cb) => {
+    injectCalls.push([...deps].sort().join('+'))
+    const child = Object.create(mockCtx)
+    for (const name of SERVICES) {
+      Object.defineProperty(child, name, {
+        enumerable: false,
+        get() {
+          if (deps.includes(name)) return mockCtx[name]
+          throw new Error(`cannot get property "${name}" without inject`)
+        },
+      })
+    }
+    child.effect = (body, label) => {
+      const d = body()
+      if (label) labelledEffects.push({ label, d, deps: [...deps] })
+      else effectDisposers.push(d)
+      return d
+    }
+    return cb(child)
   },
   effect: (body) => {
     const d = body()
@@ -128,6 +160,19 @@ check(
 check('config consumed (timeoutMs from config)', config.timeoutMs === 300000)
 
 check('mount lifecycle log emitted', logs.some((m) => m.includes('dsh-plugin-deposon mounted')))
+// rc.4 inject contract: every service face went through a child fiber that declared
+// exactly its service (strict mock — a cross-face read would have thrown above).
+check(
+  'rc.4 inject contract: one child fiber per service face (commands x3, tools, systemPrompt, mcpManager), each single-dep',
+  JSON.stringify(injectCalls) === JSON.stringify(['commands', 'tools', 'mcpManager', 'systemPrompt', 'commands', 'commands']) &&
+    injectCalls.every((c) => !c.includes('+')) &&
+    handle.registered.filter((r) => r.startsWith('ctx.command#')).length === 0,
+)
+check(
+  'rc.4 inject contract: every face-activation log emitted (no warn from a skipped face)',
+  ['commands face active', 'tools face active', 'systemPrompt face active', 'mcpManager face active'].every((k) => logs.some((m) => m.includes(k))) &&
+    !logs.some((m) => /skipped|unavailable|failed/.test(m)),
+)
 
 // the tool body must actually run the gates self-test (pure math, no network);
 // failures surface the tool-body error in the label (diagnosable face, 队74 修面)
@@ -388,11 +433,27 @@ check(
 )
 
 // registration disposal: idempotent disposer withdraws the hosted server
+check(
+  'rc.4 inject contract: mcpManager disposer owned by the mcpManager child fiber (one labelled effect, live hosted state)',
+  labelledEffects.length === 1 &&
+    labelledEffects[0].deps.join('+') === 'mcpManager' &&
+    typeof labelledEffects[0].d === 'function' &&
+    typeof handle.thermo.mcp.unregister === 'function' &&
+    handle.thermo.mcp.hosted === true,
+)
 handle.thermo.mcp.unregister()
 handle.thermo.mcp.unregister()
 check(
   'mcpManager registration disposer is idempotent (server withdrawn)',
   mcpServers.length === 0,
+)
+// the child-fiber disposer (what cordis runs when the service goes away) is idempotent
+// too and clears the live hosted state
+labelledEffects[0].d()
+labelledEffects[0].d()
+check(
+  'rc.4 inject contract: child-fiber mcpManager disposer idempotent and hosted state cleared',
+  mcpServers.length === 0 && handle.thermo.mcp.hosted === false && handle.thermo.mcp.unregister === null,
 )
 client.stop()
 for (const d of effectDisposers) { try { d() } catch { /* disposer face */ } }

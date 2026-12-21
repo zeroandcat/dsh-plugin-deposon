@@ -42,6 +42,21 @@
 // interpreter locations. Every fallback warns loudly, the resolved face is
 // recorded (`python#<resolved>`), and no usable interpreter at all fails loudly
 // at every spawn face with the probed list. 0 silent substitution.
+//
+// rc.4 inject adaptation ([适配] window 队209, 2026-12-21; host evidence
+// win_inject209 ev02 + cordis lib/index.js ReflectService.handler.get): a Cordis
+// service property (ctx.commands / ctx.tools / ctx.systemPrompt / ctx.mcpManager)
+// resolves only inside a fiber that declares it — any other access throws
+// `cannot get property "<name>" without inject` (the rc.4 host-load failure of
+// window 队192: registerCommand L235). Each service face below therefore
+// registers through `ctx.inject([name], (scoped) => ...)` — the upstream
+// optional-face form (dsh-plan-mode: ctx.inject(["commands"], (commandCtx) =>
+// commandCtx.commands.register(...)); dsh-mcp-client: ctx.inject(["systemPrompt"],
+// ...)) — as a child fiber that runs once its service exists and stays PENDING on
+// a profile that does not carry it (no throw at mount; the face never activates).
+// Mixin faces (ctx.effect / ctx.on / ctx.inject), ctx.logger and ctx.get need no
+// inject. Hosts without `ctx.inject` (pre-inject contract) take the direct path
+// unchanged, including the preview-era legacy faces kept as bottom path there.
 
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, statSync, watch as fsWatch } from 'node:fs'
@@ -230,33 +245,47 @@ function toolDefinition(spec, invoke, timeoutMs) {
 
 /** Human command registration, converged on the 0.2+ CommandsRuntime contract
  * (ctx.commands.register(CommandDefinition) → CommandResult), with the preview-era
- * ctx.command(name, desc) + .action(fn) face kept as the bottom path. */
+ * ctx.command(name, desc) + .action(fn) face kept as the bottom path.
+ * [适配] rc.4: the face registers inside ctx.inject(['commands']) (child fiber);
+ * hosts without ctx.inject keep the direct path + legacy face below. */
 function registerCommand(ctx, def, legacy, registered) {
+  const warn = (e) => ctx?.logger?.warn?.(`deposon: commands.register skipped for ${def.name}: ${e?.message ?? e}`)
+  const register = (commands) => {
+    commands.register({
+      name: def.name,
+      description: def.description,
+      handler: async (invocation) => {
+        try {
+          const out = await def.run(invocation)
+          return {
+            kind: 'success',
+            text: typeof out === 'string' ? out : JSON.stringify(out, null, 2),
+          }
+        } catch (e) {
+          return { kind: 'error', text: `${def.name} failed: ${e?.message ?? e}` }
+        }
+      },
+    })
+    registered.push(`ctx.commands.register#${def.name}`)
+    ctx?.logger?.info?.(`deposon: commands face active — ${def.name} registered`)
+  }
+  if (typeof ctx?.inject === 'function') {
+    ctx.inject(['commands'], (c) => {
+      try { register(c.commands) } catch (e) { warn(e) }
+    })
+    return
+  }
+  // pre-inject hosts: direct service probe (primary), then legacy function-style
+  // registration (no current-doc backing) as the bottom path.
   const commands = ctx?.commands
   if (commands && typeof commands.register === 'function') {
     try {
-      commands.register({
-        name: def.name,
-        description: def.description,
-        handler: async (invocation) => {
-          try {
-            const out = await def.run(invocation)
-            return {
-              kind: 'success',
-              text: typeof out === 'string' ? out : JSON.stringify(out, null, 2),
-            }
-          } catch (e) {
-            return { kind: 'error', text: `${def.name} failed: ${e?.message ?? e}` }
-          }
-        },
-      })
-      registered.push(`ctx.commands.register#${def.name}`)
+      register(commands)
       return
     } catch (e) {
-      ctx?.logger?.warn?.(`deposon: commands.register skipped for ${def.name}: ${e?.message ?? e}`)
+      warn(e)
     }
   }
-  // bottom path: legacy function-style registration (no current-doc backing)
   try {
     if (typeof ctx.command === 'function') legacy()
   } catch (e) {
@@ -339,19 +368,40 @@ function makeThermoFace(ctx, config, base) {
     ...(Number.isFinite(timeoutMs) && timeoutMs > 0 ? { toolCallTimeoutMs: timeoutMs } : {}),
   }
   let unregister = null
-  const manager = ctx?.mcpManager
-  if (manager && typeof manager.register === 'function') {
-    try {
-      unregister = manager.register(MCP_SERVER_NAME, entry)
-      registered.push(`ctx.mcpManager.register#${MCP_SERVER_NAME}`)
-    } catch (e) {
-      ctx?.logger?.warn?.(`deposon: mcpManager registration failed — the condensate-field tools will not be hosted (${e?.message ?? e})`)
-    }
+  const registerMcp = (manager) => {
+    unregister = manager.register(MCP_SERVER_NAME, entry)
+    registered.push(`ctx.mcpManager.register#${MCP_SERVER_NAME}`)
+    ctx?.logger?.info?.(`deposon: mcpManager face active — MCP server "${MCP_SERVER_NAME}" hosted`)
+  }
+  if (typeof ctx?.inject === 'function') {
+    // [适配] rc.4: optional face as a child fiber — activates on profiles that
+    // carry the MCP manager, stays PENDING elsewhere (0 spawn fallback by design).
+    // The manager hands the disposer to the caller: the child fiber owns it.
+    ctx.inject(['mcpManager'], (c) => {
+      try {
+        registerMcp(c.mcpManager)
+        c.effect(
+          () => () => { try { unregister?.() } catch { /* idempotent disposer */ } unregister = null },
+          'deposon: mcpManager.register disposer',
+        )
+      } catch (e) {
+        ctx?.logger?.warn?.(`deposon: mcpManager registration failed — the condensate-field tools will not be hosted (${e?.message ?? e})`)
+      }
+    })
   } else {
-    ctx?.logger?.warn?.(
-      'deposon: ctx.mcpManager unavailable — the condensate-field MCP tools are not hosted on this host ' +
-      '(0.2+/0.3 native hosting face). No self-spawn fallback by design (乙径 ruling: 0 spawn-forwarding residue); ' +
-      'upgrade the harness or configure the server as a configured MCP server.')
+    const manager = ctx?.mcpManager
+    if (manager && typeof manager.register === 'function') {
+      try {
+        registerMcp(manager)
+      } catch (e) {
+        ctx?.logger?.warn?.(`deposon: mcpManager registration failed — the condensate-field tools will not be hosted (${e?.message ?? e})`)
+      }
+    } else {
+      ctx?.logger?.warn?.(
+        'deposon: ctx.mcpManager unavailable — the condensate-field MCP tools are not hosted on this host ' +
+        '(0.2+/0.3 native hosting face). No self-spawn fallback by design (乙径 ruling: 0 spawn-forwarding residue); ' +
+        'upgrade the harness or configure the server as a configured MCP server.')
+    }
   }
 
   // Counts-only runtime context (live rows / phantom limbs): cached text refreshed
@@ -441,10 +491,11 @@ function makeThermoFace(ctx, config, base) {
 
   // Phantom-limb belief block as a system-prompt section (0 habit data: protocol text only).
   let belief = null
-  if (beliefOn) {
-    belief = beliefText(lang)
-    const sp = ctx?.systemPrompt
-    if (sp && typeof sp.section === 'function') {
+  if (beliefOn) belief = beliefText(lang)
+  // [适配] rc.4: both prompt faces register inside one ctx.inject(['systemPrompt'])
+  // child fiber; hosts without ctx.inject take the direct guarded path.
+  const registerPrompt = (sp) => {
+    if (beliefOn && sp && typeof sp.section === 'function') {
       try {
         sp.section({ name: BELIEF_SECTION, order: BELIEF_ORDER, text: belief, interpolate: false })
         registered.push(`ctx.systemPrompt.section#${BELIEF_SECTION}`)
@@ -452,10 +503,7 @@ function makeThermoFace(ctx, config, base) {
         ctx?.logger?.warn?.(`deposon: system-prompt section skipped: ${e?.message ?? e}`)
       }
     }
-  }
-  if (briefOn) {
-    const sp = ctx?.systemPrompt
-    if (sp && typeof sp.context === 'function') {
+    if (briefOn && sp && typeof sp.context === 'function') {
       try {
         sp.context({ name: BRIEF_CONTEXT, order: BRIEF_ORDER, text: () => briefCache, interpolate: false, required: false })
         registered.push(`ctx.systemPrompt.context#${BRIEF_CONTEXT}`)
@@ -463,6 +511,12 @@ function makeThermoFace(ctx, config, base) {
         ctx?.logger?.warn?.(`deposon: system-prompt context skipped: ${e?.message ?? e}`)
       }
     }
+    ctx?.logger?.info?.(`deposon: systemPrompt face active — section=${beliefOn && !!sp?.section} context=${briefOn && !!sp?.context}`)
+  }
+  if (typeof ctx?.inject === 'function') {
+    ctx.inject(['systemPrompt'], (c) => registerPrompt(c.systemPrompt))
+  } else {
+    registerPrompt(ctx?.systemPrompt)
   }
 
   // Human-facing commands (R-1 CommandDefinition contract; legacy face kept as bottom
@@ -546,7 +600,14 @@ function makeThermoFace(ctx, config, base) {
   }
 
   return {
-    mcp: { name: MCP_SERVER_NAME, entry, unregister, hosted: !!unregister },
+    // [适配] rc.4: the registration lands asynchronously (inject child fiber), so the
+    // handle reports the live state rather than an apply-time snapshot.
+    mcp: {
+      name: MCP_SERVER_NAME,
+      entry,
+      get unregister() { return unregister },
+      get hosted() { return !!unregister },
+    },
     ledger,
     lang,
     belief,
@@ -714,48 +775,67 @@ export function apply(ctx, config = {}) {
 
   // Surface 2 — agent tool (R-2/R-3): full ToolDefinition via ctx.tools.register
   // (primary), with the preview-era probe shapes (ctx.${key}.add / .register with the
-  // invoke spec) kept as the bottom path.
+  // invoke spec) kept as the bottom path. [适配] rc.4: primary face registers inside
+  // ctx.inject(['tools']) (child fiber); the bottom path stays for pre-inject hosts.
   const gateToolSpec = {
     name: 'deposon_gate_check',
     description: 'Run the deposon pre-registered gates arithmetic self-test (pure math, no external data, no network)',
     inputSchema: { type: 'object', properties: {}, additionalProperties: true },
   }
-  try {
-    if (ctx?.tools && typeof ctx.tools.register === 'function') {
-      ctx.tools.register(toolDefinition(gateToolSpec, async (_args, signal) => {
-        const r = await gateCheck(signal)
-        return {
-          content: [{ type: 'text', text: JSON.stringify(r, null, 2) }],
-          isError: !r.ok,
-        }
-      }, opts.timeoutMs))
-      registered.push('ctx.tools.register#deposon_gate_check')
-    } else {
-      throw new Error('no ctx.tools.register surface')
-    }
-  } catch (e) {
-    // bottom path: preview-era variance (probe known shapes, old spec form)
-    for (const key of ['tool', 'tools', 'agentTools']) {
+  if (typeof ctx?.inject === 'function') {
+    ctx.inject(['tools'], (c) => {
       try {
-        const surface = ctx?.[key]
-        if (!surface) continue
-        const spec = {
-          name: gateToolSpec.name,
-          description: gateToolSpec.description,
-          invoke: () => gateCheck(),
+        c.tools.register(toolDefinition(gateToolSpec, async (_args, signal) => {
+          const r = await gateCheck(signal)
+          return {
+            content: [{ type: 'text', text: JSON.stringify(r, null, 2) }],
+            isError: !r.ok,
+          }
+        }, opts.timeoutMs))
+        registered.push('ctx.tools.register#deposon_gate_check')
+        ctx?.logger?.info?.('deposon: tools face active — deposon_gate_check registered')
+      } catch (e) {
+        ctx?.logger?.warn?.(`deposon: tools.register skipped for deposon_gate_check: ${e?.message ?? e}`)
+      }
+    })
+  } else {
+    try {
+      if (ctx?.tools && typeof ctx.tools.register === 'function') {
+        ctx.tools.register(toolDefinition(gateToolSpec, async (_args, signal) => {
+          const r = await gateCheck(signal)
+          return {
+            content: [{ type: 'text', text: JSON.stringify(r, null, 2) }],
+            isError: !r.ok,
+          }
+        }, opts.timeoutMs))
+        registered.push('ctx.tools.register#deposon_gate_check')
+      } else {
+        throw new Error('no ctx.tools.register surface')
+      }
+    } catch (e) {
+      // bottom path: preview-era variance (probe known shapes, old spec form)
+      for (const key of ['tool', 'tools', 'agentTools']) {
+        try {
+          const surface = ctx?.[key]
+          if (!surface) continue
+          const spec = {
+            name: gateToolSpec.name,
+            description: gateToolSpec.description,
+            invoke: () => gateCheck(),
+          }
+          if (typeof surface.add === 'function') {
+            surface.add(spec)
+            registered.push(`ctx.${key}.add#deposon_gate_check`)
+            break
+          }
+          if (typeof surface.register === 'function') {
+            surface.register(spec)
+            registered.push(`ctx.${key}.register#deposon_gate_check`)
+            break
+          }
+        } catch (e2) {
+          // defensive: preview-era API drift must not break plugin load
         }
-        if (typeof surface.add === 'function') {
-          surface.add(spec)
-          registered.push(`ctx.${key}.add#deposon_gate_check`)
-          break
-        }
-        if (typeof surface.register === 'function') {
-          surface.register(spec)
-          registered.push(`ctx.${key}.register#deposon_gate_check`)
-          break
-        }
-      } catch (e2) {
-        // defensive: preview-era API drift must not break plugin load
       }
     }
   }
@@ -767,10 +847,15 @@ export function apply(ctx, config = {}) {
   // Lifecycle: observable evidence that the bundle mounted. Logged directly at load
   // completion — the current lifecycle contract carries no 'ready' event backing
   // (R-7); the ledger watcher disposal runs through its ctx.effect() disposer and the
-  // MCP server lifetime is the plugin fiber by manager contract.
+  // MCP server lifetime is the plugin fiber by manager contract. [适配] rc.4: the
+  // service faces (commands ×3 / tools / systemPrompt / mcpManager) are child fibers
+  // that register after this line once their service is up (each logs "face active");
+  // a profile without the service keeps that face PENDING (mcpManager on base/headless).
   try {
     ctx.logger?.info?.(
-      `dsh-plugin-deposon mounted (surfaces: ${registered.join(', ') || 'none'})`,
+      `dsh-plugin-deposon mounted (surfaces: ${registered.join(', ') || 'none'}` +
+      (typeof ctx.inject === 'function' ? '; rc.4 inject faces queued: commands/tools/systemPrompt/mcpManager' : '') +
+      ')',
     )
   } catch (e) { /* logger optional */ }
 

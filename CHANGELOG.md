@@ -6,6 +6,80 @@ an annotated git tag; tag→commit peel anchors are listed per entry. Lineage
 facts below are transcribed from the repository history and the project
 ledger (0 fabrication; anchors computed before writing).
 
+## 0.1.0-preview.18 (2026-12-21, published — npm face; first real-host-verified release; team-209 window)
+
+- **rc.4 Cordis inject adaptation ([适配] window 队209, alice seat)** — order
+  source: 主控 队192 acceptance receipt §二–§四 (rc.4 real-host mount NOT
+  reached: `cannot get property "commands" without inject`). Host facts
+  (isolated Node v24.24.0, dsh 0.3.0-rc.4, isolated `DSH_HOME`, evidence
+  `win_inject209` ev02): a Cordis service property (`ctx.commands` /
+  `ctx.tools` / `ctx.systemPrompt` / `ctx.mcpManager`) resolves only inside a
+  fiber that declares it; any other read throws. Mixin faces (`ctx.effect` /
+  `ctx.on` / `ctx.inject`), `ctx.logger` and `ctx.get` need no inject.
+- `plugin/index.js`: every service face now registers through
+  `ctx.inject([name], (scoped) => …)` — the upstream optional-face form
+  (`dsh-plan-mode`: `ctx.inject(["commands"], (commandCtx) => …)`;
+  `dsh-mcp-client`: `ctx.inject(["systemPrompt"], …)`) — i.e. one child fiber
+  per face (commands ×3: gate-check / belief / thermo-audit; tools;
+  systemPrompt: section + context in one child; mcpManager). A child runs once
+  its service is up and stays PENDING on a profile that does not carry it (no
+  throw at mount; the face never activates there). The mcpManager child owns
+  the manager's disposer through `scoped.effect(..., label)`; the handle's
+  `thermo.mcp.unregister` / `hosted` became live getters (the registration
+  lands after `apply` returns). The mount log now also lists the queued
+  inject faces; each face logs on activation. Legacy bottom paths (`ctx.command`
+  function-style face, `ctx.${key}.add/register` probe shapes) are kept for
+  hosts **without** `ctx.inject` (pre-inject contract) and are unreachable on
+  an rc.4 host; read chosen = keep (minimal diff, 0 behaviour change on old
+  hosts; on rc.4 the child context throws on the undeclared legacy read and
+  the path is never reached because `commands.register` exists).
+- Hosts without `ctx.inject` keep the direct path unchanged (no behaviour
+  change; the mock in `tests/test_plugin_load.mjs` carries `inject` so the
+  strict contract is what runs in CI).
+- `tests/test_plugin_load.mjs`: mock context synced to the rc.4 contract —
+  strict `inject(deps, cb)`: the child context resolves exactly `deps` and
+  throws the cordis access error on any other service read; labelled child
+  effects recorded apart from the watcher's unlabelled disposer. 4 checks
+  added (one child fiber per service face, each single-dep; face-activation
+  logs; mcpManager disposer owned by its child fiber; child disposer idempotent
+  + hosted state cleared). 0 checks deleted, 0 assertions loosened (the
+  watcher disposer-count assertion stays exact at 1). 41 → 45 checks, all
+  pass (node v24.24.0).
+- **Regression (node v24.24.0, isolated prefix)**: plugin load smoke 45/45;
+  `quickcheck` 17/17 ALL PASS; `tests/test_update_path.mjs` 16/16 ALL PASS
+  (sandbox 4 items included); `npm pack` 88 files, 0 `pyc` (prepack strip
+  removed 6 `__pycache__` entries); tarball size/shasum are recorded in the
+  window receipt, not here (this file is part of the tarball).
+- **Real-host load (dsh 0.3.0-rc.4, three profile tiers; observer plugin reads
+  the live registries, evidence `win_inject209` ev04/ev05/ev08a/ev08b)**:
+  `dsh plugin add` rc=0 and `--dump-config` composes the entry (installable +
+  recognized). Boot mounts with **0 plugin error** on every tier:
+  base (`dsh-base` + plugin) — commands ×3 registered, `deposon_gate_check`
+  tool registered (`timeoutMs` 120000), system prompt section + context present;
+  `headless` — same three faces live (the run then exits on the expected
+  `MISSING_CREDENTIAL`, 0 model key by design); `web` — the three faces plus
+  the **mcpManager face active**: the harness hosted `mcp/mcp_server.py`
+  (`[condensate-field-mcp] up`) and the four `mcp__deposon__*` tools are
+  visible in the harness tool registry. `mcpManager` is carried by the
+  web-app bundle only (base/headless carry `mcp-resources`, not
+  `dsh-mcp-manager`): on those tiers the face stays PENDING by design.
+  `tui` is not a shipped rc.4 profile template (shipped: acp / web / headless
+  / sdk / sdk-preset / sdk-minimal / cua-mcp); a custom `tui` profile
+  initialises with `dsh-base` bundles only, so the base tier stands for it.
+- **Ships the preview.17 candidate content** (natural-language ablation face,
+  seven-line form landing, habit-cell-deposon lineage note, the update.mjs
+  caret parser fix, the 「游击」 plugin-line mapping rows) — preview.17 was
+  never published and is superseded by this entry; its section above stays
+  verbatim as the writing-time record.
+- Version bump per the single-source discipline (`package.json`
+  `0.1.0-preview.17` → `0.1.0-preview.18`). Publish choice: a new number
+  rather than reusing preview.17 — the first real-host-verified release gets
+  its own tag→commit anchor and the documented preview.17 candidate identity
+  is not rewritten. dist-tag `latest` per the repository convention
+  (preview.16 was published as `latest`). Annotated tag
+  `v0.1.0-preview.18` on the release commit (peel anchor recorded in the
+  window receipt and the README lineage register).
+
 ## 0.1.0-preview.17 (2026-12-20, candidate — local commit + push to `main`; 0 npm publish, 0 tag)
 
 - **Natural-language ablation face (plugin on/off)** — PI 2026-12-20 10:43:34
