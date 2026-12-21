@@ -260,7 +260,7 @@ Order source, PI 2026-12-20 10:43:34 frame (unit 9), verbatim:
 | Position | Baseline | Where |
 |---|---|---|
 | Development frontier (candidate) | `0.1.0-preview.17` — natural-language ablation face + seven-line form landing + habit-cell-deposon lineage note; pushed to `main` FF (0 force); 0 npm publish, 0 tag | this repository |
-| Published (rc.4 host-verified) | `0.1.0-preview.18` — rc.4 Cordis inject adaptation (team-209 window, 2026-12-21): every service face registers through `ctx.inject([name], …)` child fibers; real dsh `0.3.0-rc.4` host load 0 plugin error on base / headless / web tiers (web: mcpManager face active, `mcp__deposon__*` tools hosted); ships the preview.17 candidate content (superseded, never published); annotated tag `v0.1.0-preview.18` on the release commit (peel anchor in the window receipt) | this repository |
+| Candidate (rc.4 host-verified; [修正] first writing said "Published") | `0.1.0-preview.18` — rc.4 Cordis inject adaptation (team-209 window, 2026-12-21): every service face registers through `ctx.inject([name], …)` child fibers; real dsh `0.3.0-rc.4` host load 0 plugin error on base / headless / web tiers (web: mcpManager face active, `mcp__deposon__*` tools hosted); ships the preview.17 candidate content (superseded, never published); npm publish NOT reached (registry EOTP/2FA gate, 0 tag — release commit `ffd1f44`, CHANGELOG [修正] bullet) | this repository |
 | Related release (model-side line, pointer) | `habit-cell-deposon` pre-modification package open-sourced 2026-12-20 (queue 174) — verified scope = start-up chain only, effect faces not verified; 0 npm publish, 0 tag, 0 plugin code change | `zeroandcat/Deposon` (main) `habit-cell-deposon/` |
 
 ---

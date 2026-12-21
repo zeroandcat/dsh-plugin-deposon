@@ -6,7 +6,7 @@ an annotated git tag; tag→commit peel anchors are listed per entry. Lineage
 facts below are transcribed from the repository history and the project
 ledger (0 fabrication; anchors computed before writing).
 
-## 0.1.0-preview.18 (2026-12-21, published — npm face; first real-host-verified release; team-209 window)
+## 0.1.0-preview.18 (2026-12-21, **candidate — npm publish NOT reached** ([修正] first writing said "published"; registry EOTP/2FA gate, see the [修正] bullet at the end of this section); first real-host-verified build; team-209 window)
 
 - **rc.4 Cordis inject adaptation ([适配] window 队209, alice seat)** — order
   source: 主控 队192 acceptance receipt §二–§四 (rc.4 real-host mount NOT
@@ -79,6 +79,25 @@ ledger (0 fabrication; anchors computed before writing).
   (preview.16 was published as `latest`). Annotated tag
   `v0.1.0-preview.18` on the release commit (peel anchor recorded in the
   window receipt and the README lineage register).
+- **[修正·队209 2026-12-21 11:26] npm publish NOT reached — EOTP.** Two
+  attempts from the release commit (`ffd1f44`): (1) rc=1 on the npm 11 policy
+  gate "You must specify a tag using --tag when publishing a prerelease
+  version" (0 network, 0 auth face reached); (2) `npm publish --tag latest`
+  rc=1 on `EOTP: This operation requires a one-time password` (npm opened the
+  web-auth URL flow for the account; the frame-store npm token in use
+  authenticates as `zeroandcat` — `npm whoami` rc=0 — but is not a 2FA-bypass
+  automation token, unlike the 2026-12-09 publish token that carried
+  preview.15/16 through). Registry state after the attempts: versions
+  `0.0.0-stage / 0.1.0-preview.15 / 0.1.0-preview.16`, dist-tag
+  `latest = 0.1.0-preview.16` (0 change, verified). Per the window rule
+  "any unmet item = 0 publish, 0 tag, fail-loud": 0 publish, **0 tag**
+  (`v0.1.0-preview.18` not created), version stays `0.1.0-preview.18`
+  candidate in `package.json` (the real-host verification above stands on
+  its own evidence). Clearing the gate is an account-holder action (complete
+  the npm web OTP or issue a 2FA-bypass automation token in a new frame);
+  the release is re-entered from there with the same commit + this CHANGELOG.
+  Tarball facts of the attempted publish (npm notice): 88 files, 359.9 kB,
+  shasum `13d8d8f0c8adc7b12acb57230c4abbeb346214ef`.
 
 ## 0.1.0-preview.17 (2026-12-20, candidate — local commit + push to `main`; 0 npm publish, 0 tag)
 
