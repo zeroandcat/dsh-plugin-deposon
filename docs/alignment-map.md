@@ -102,3 +102,66 @@ section by window 队192 (alice seat, 2026-12-21; supply note of the 队202
 acceptance round: 「伪学」 1 载 / 「游击」 0 载 → now 1 载 each). Fingerprint
 values quoted inside the transcribed rows are the 队200 record's own values at
 that time (0 re-anchored here).
+
+<!-- plug362 addendum block start -->
+### Provenance (队362 window, alice seat, 2026-12-24)
+
+Append-only addendum to docs/alignment-map.md: the sections above are untouched. It lands three
+pending plugin-line mapping families recorded in the 队246 register
+(`handover/爱丽丝_插件线映射本体承载登记_队246_20261222.md`, sha256_16 `30c8219df738170d` / 80):
+(A) the 队229 ruling-row block, verbatim; (B) the plugin-line row of the 队242 component;
+(C) the ②「急起直遂」 doc-surface row. Phrase-semantics interpretation stays with PI (A.47):
+this addendum carries mapping rows only, 0 re-interpretation. 0 runtime injection, 0 ledger data
+touched. Fingerprint values quoted are the source records' own values (0 re-anchored here).
+
+## Interpretation ruling landed — 伪学 / 游击 alignment rows (PI 2026-12-21 15:48 frame, 队229 window, 2026-12-21)
+
+Source: PI frame of 2026-12-21 15:48:19 (item-by-item rulings on the 队204 end-of-chain
+final-ruling list, section A), archived verbatim at
+`handover/PI_帧存_20261221_1548_终裁单ABCD节逐位裁语帧.md`, sha256_16 `f19dbafaca6a5154` / 81.
+Fulfilment record: 队229 window (查理 seat, 2026-12-21/22):
+`handover/查理_主题释义定谳承录_伪学游击_20261221.md` (ruling record),
+`handover/主题提示行组_组件_潜书五形并列纳入_查理_20261221.md` (prompt-line group
+component), `handover/主题源文_潜书五形_全文_20261221.md` (full text, sha256_16
+`57a852dc7ea1d56f` / 104). The sections above are untouched (append-only); the notes in
+them that read "interpretation stay with PI" and "candidates … 0 自荐定稿" are superseded
+in status only by this section.
+
+| 位 | PI ruling (verbatim) | landed status (transcribed from the 队229 record) |
+|---|---|---|
+| A-1 伪学 释义 | 甲，假设的理论，ftfb | 甲读 adopted (拟真之学 — 不以原理直证为必经、以题—工具互寻路径行事而有产出之学); 乙读 / third reading archived, not deleted. The 伪学 prompt-line rows above (队155 §6.6 / §6.8) are unchanged: they are keyed to the PI prompt-line elements themselves, not to the seat-side readings. |
+| A-2 游击 释义 | 冗余读法 | 甲读 (战法读) / 乙读 (存在形态读) / kimi third reading kept side by side; no single reading pinned. The 四拍×七线 rows above (队200 §6.8) are unchanged for the same reason. |
+| A-2b 出处位 | 并列的，《潜书·五行》全文纳入提示，与其他提示并列；纵横家，博弈论，都是在原主题上超题额外衍生 | 《潜书·五形》 full text is now a parallel element of the theme prompt-line group (catalog title 「五形」; PI line keeps 「五行」 — variant spelling noted, PI text untouched). 纵横 / 博弈 are recorded as derivative of the original theme per the ruling; the sixteen-character maxim is not in the 五形 chapter (0 hits) and is attributed in the record to the 1929 Red Army guerrilla tactics principles. |
+| A-2c 草稿采否 | 自择 | Seat-side finalised draft (recombination; draft 甲 as base): 「避实击虚，以小搏大。敌进我退，敌疲我打；乘惊得机，据结算不据阵地。」 — 「乘惊得机」 compresses 五形 「乘驚爲先」+「莫神于得機」; 「据结算不据阵地」 is the carrier phrase already transcribed in the 游击 section above (plugin-line carrier = the settlement gate). Drafts 乙 / 丙 archived, not deleted. Interpretation of the draft stays with PI. |
+
+Plugin-line carrier for the finalised draft: unchanged — the settlement gate
+(`deposon_thermo_audit` / `deposon_thermo_settle`, gates family) as the 「据结算不据阵地」
+carrier; this section is a documentation anchor only (0 runtime injection, 0 ledger data
+touched). Fingerprint values quoted are the records' own values at 队229 time (0 re-anchored).
+
+## Addendum B — 「同尺量两账」 plugin-line row (队242 window record, appended by 队362 window, 2026-12-24)
+
+Source: `handover/主题提示行组_组件_诡病_查理_20261221.md` §四, sha256_16 `9e019b2094190ab1` / 112 lines.
+The 「诡病」 prompt-line finalised draft is recorded as ratified (line-status ledger: 「诡病」提示行定稿追认达（A-3 销记）).
+The plugin-line row is transcribed verbatim:
+
+| 新要素 | 七线承载位（形制） | 注 |
+|---|---|
+| 定稿行「同尺量两账」 | 插件线＝守恒账本同口径审计（deposon_thermo_audit/settle 工具面承引·队155/200 §6.6 沿）｜计划书线＝C.15 每轮贴出（账面公开同检） | 候选态·0 强配 |
+
+Plugin-line carrier: `deposon_thermo_audit` / `deposon_thermo_settle` (the conservation ledger, same-caliber audit)
+— the same tool face as the rows in the phrase ↔ tool-semantics section above; this section is a documentation
+anchor only. The other seven rows of that section are keyed to other lines' carriers (theory / experiment /
+plan / paper / watch) and are not transcribed here (0 forced fit, 0 cross-line migration).
+
+## Addendum C — ②「急起直遂」 doc-surface row (队362 window, alice seat, 2026-12-24)
+
+The ② phrase is carried in-repo in criterion form only (gates/ family, 13 files); its doc-surface row was
+absent from the phrase ↔ tool-semantics section above (队246 register, residual item 丙). Row appended
+(队75 §4.8 plugin-line column, transcribed):
+
+| tool / surface | mapped phrase domain (transcribed verbatim) |
+|---|---|
+| gates/ 判据门族（13 件） | ②「急起直遂」域（gate 门域（行使触发面）·队75 §4.8 插件线列承引转录级） |
+
+<!-- plug362 addendum block end -->
