@@ -45,5 +45,8 @@ function strip(dir) {
 
 ROOTS.forEach(strip);
 if (removed > 0) {
-  console.log(`prepack strip: removed ${removed} __pycache__/*.pyc entr${removed === 1 ? 'y' : 'ies'}`);
+  // stderr, not stdout: foreground prepack children inherit npm's stdio, and `npm pack --json
+  // > file` captures that same stdout (CI packaging sanity step) — a stdout summary line
+  // pollutes the JSON (队426 CI(main) root cause, alice seat 2026-12-25)
+  console.error(`prepack strip: removed ${removed} __pycache__/*.pyc entr${removed === 1 ? 'y' : 'ies'}`);
 }

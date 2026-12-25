@@ -111,8 +111,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: dsh plugin load smoke (mock Cordis context, includes gates self-test; E-off arm — the static mirror parity and the phantom check assert the preview.10 face; executor-face smoke is the step above)
-        run: DEPOSON_EXECUTOR=0 node tests/test_plugin_load.mjs
+      # 队426 (2026-12-25): the rc.4 load test (ffd1f44, 2026-12-21) asserts the executor-on delta env (DEPOSON_EXECUTOR='1' on the
+      # registered entry) and brings the hosted server up — the 2026-11-26 E-off pin predates it and made this step red
+      # (regEntry.env.DEPOSON_EXECUTOR='0' != '1'); the pin is dropped, the test runs in its own default (executor on).
+      - name: dsh plugin load smoke (mock Cordis context, includes gates self-test; rc.4 contract — registered entry carries the executor-on delta env; E-off arm is the step above)
+        run: node tests/test_plugin_load.mjs
       - name: Artifacts policy check (no readings in repo)
         run: |
           ! git ls-files | grep -E '\.(jsonl|log)$|(^|/)artifacts/'
